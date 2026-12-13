@@ -455,6 +455,22 @@ export class PluginAdapter implements AgentDataAdapter {
           this.settle('manager', 3000, { status: 'idle' });
         }
         return;
+      case 'SwarmAssign': {
+        const id = seatFor(ev.agent);
+        if (!PROFILES[id]) return;
+        const title = short(ev.text, 180);
+        const taskId = `live-${id}`;
+        this.ctx.emit({
+          type: 'task.upsert',
+          task: {
+            id: taskId, projectId: null, title, assignee: id, collaborators: [],
+            status: 'running', progress: 20, dependsOn: [], effort: 0, createdAt: now(), source: 'user',
+          },
+        });
+        this.patch(id, { currentTaskId: taskId, status: id === 'manager' ? 'working' : 'thinking' });
+        this.log(id, 'task', title);
+        return;
+      }
       case 'Log':
       case 'Service': {
         const who = seatFor(ev.agent);

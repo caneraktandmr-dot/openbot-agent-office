@@ -144,12 +144,121 @@ function pickAgentsForGoal(goal, pool, requested = [], max = 4) {
   return (top.length ? top : ranked.filter((t) => t.id !== 'manager').slice(0, max));
 }
 
+function typesafeKey() {
+  const key = process.env.TYPESAFE_API_KEY;
+  return key && String(key).trim() ? String(key).trim() : '';
+}
+
+// Jev picks the owner and how many helpers. Keyword ranking stays the fallback.
+async function jevPickAgents(goal, pool, max = 4) {
+  const keyword = pickAgentsForGoal(goal, pool, [], max);
+  const key = typesafeKey();
+  if (!key || !pool.length) return { agents: keyword, via: 'keyword', slices: [] };
+  const shortlist = pickAgentsForGoal(goal, pool, [], Math.min(8, Math.max(max, 4)));
+  const criteria = {};
+  for (const agent of shortlist) {
+    criteria[String(agent.id)] = agent.name + '. ' + String(agent.role || agent.kind || 'genel').slice(0, 160);
+  }
+  criteria.none = 'None of these agents should own this goal.';
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 8000);
+  try {
+    const response = await fetch('https://api.typesafe.ai/v1/systemone', {
+      method: 'POST',
+      signal: ctrl.signal,
+      headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+      body: JSON.stringify({
+        model: 'jev-latest',
+        state: {
+          goal: String(goal).slice(0, 2000),
+          agents: shortlist.map((agent) => ({ id: agent.id, name: agent.name, role: String(agent.role || agent.kind || '').slice(0, 160) })),
+        },
+        questions: {
+          owner: {
+            type: 'choice',
+            instructions: 'Which agent should own this goal? Pick none when nobody is a real fit.',
+            criteria,
+          },
+          breadth: {
+            type: 'score',
+            instructions: 'How many of these agents should work on the goal together?',
+            criteria: ['One specialist is enough', 'Two complementary agents', 'A small group of three', 'Four or more specialists'],
+          },
+          plan: {
+            type: 'noul',
+            instructions: 'Does this goal need a planning slice before anyone builds?',
+            criteria: { true: 'The goal is broad enough that someone should write the approach first.', false: 'The goal is already one concrete change.' },
+          },
+          screen: {
+            type: 'noul',
+            instructions: 'Does this goal need a visible interface change?',
+            criteria: { true: 'A person would see a new or changed screen.', false: 'No screen or layout change is required.' },
+          },
+          logic: {
+            type: 'noul',
+            instructions: 'Does this goal need data, server, or rules work behind the screen?',
+            criteria: { true: 'Information is stored, fetched, or decided by the system.', false: 'There is no data or server work.' },
+          },
+          check: {
+            type: 'noul',
+            instructions: 'Does this goal need a separate check that the result works?',
+            criteria: { true: 'Someone should verify the result after it is built.', false: 'A separate check would not add anything.' },
+          },
+        },
+      }),
+    });
+    if (!response.ok) return { agents: keyword, via: 'keyword', slices: [] };
+    const body = await response.json();
+    const owner = body.answers?.owner?.choice;
+    const confidence = Number(body.answers?.owner?.confidence || 0);
+    const breadth = Number(body.answers?.breadth?.score);
+    const count = Number.isFinite(breadth) ? Math.max(1, Math.min(max, Math.round(breadth) + 1)) : keyword.length;
+    const slices = ['screen', 'logic', 'check', 'plan']
+      .map((id) => ({ id, noul: Number(body.answers?.[id]?.noul) }))
+      .filter((slice) => slice.noul >= 0.6)
+      .sort((a, b) => b.noul - a.noul)
+      .slice(0, 4);
+    if (!owner || owner === 'none' || confidence < 0.4) return { agents: keyword.slice(0, Math.max(count, slices.length || 1)), via: 'keyword', slices };
+    const chosen = shortlist.find((agent) => agent.id === owner);
+    if (!chosen) return { agents: keyword, via: 'keyword', slices };
+    const rest = shortlist.filter((agent) => agent.id !== chosen.id);
+    return { agents: [chosen, ...rest].slice(0, Math.max(count, slices.length || 1)), via: 'jev', slices };
+  } catch {
+    return { agents: keyword, via: 'keyword', slices: [] };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 function splitGoal(goal) {
   const parts = goal.split(/\n+|;|(?:\d+[.)]\s+)/).map((x) => x.trim()).filter(Boolean);
   if (parts.length > 1) return parts.slice(0, 8);
   const ands = goal.split(/\s+ve\s+|\s+and\s+|,\s+/).map((x) => x.trim()).filter((x) => x.length > 12);
   if (ands.length > 1 && ands.length <= 6) return ands;
   return [goal.trim()];
+}
+
+const JEV_SLICES = {
+  plan: { task: 'Planı ve sınırları yaz', why: 'Jev bunu plan parçası saydı', match: /architect|manager|research|plan/ },
+  screen: { task: 'Görünen arayüzü yap', why: 'Jev bunu ekran işi saydı', match: /frontend|ui|design|css/ },
+  logic: { task: 'Veri ve sunucu tarafını yap', why: 'Jev bunu veri ve sunucu işi saydı', match: /backend|api|data|server/ },
+  check: { task: 'Sonucun çalıştığını kontrol et', why: 'Jev bunu kontrol işi saydı', match: /qa|test|security/ },
+};
+
+function planFromSlices(goal, workers, slices) {
+  const used = new Set();
+  const hay = (agent) => (agent.id + ' ' + agent.name + ' ' + (agent.role || '') + ' ' + (agent.kind || '')).toLowerCase();
+  return slices.map((slice) => {
+    const spec = JEV_SLICES[slice.id];
+    const free = workers.filter((agent) => !used.has(agent.id));
+    const agent = free.find((item) => spec.match.test(hay(item))) || free[0] || workers[0];
+    if (agent) used.add(agent.id);
+    return {
+      agent,
+      task: spec.task + ': ' + String(goal).replace(/\s+/g, ' ').trim().slice(0, 160),
+      why: spec.why,
+    };
+  }).filter((item) => item.agent);
 }
 
 function blueprintToTasks(blueprint) {
@@ -554,7 +663,7 @@ function handler(req, res) {
     res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({
       name: 'agent-office', ok: true, pid: process.pid, project, clients: clients.size, docker: status.docker, logs: status.logs,
       config: config.file, services: services.size, port: listening.port, urls: listening.urls, tried: listening.tried,
-      premium: premiumReady(),
+      premium: premiumReady(), jev: Boolean(typesafeKey()),
     }));
     return;
   }
@@ -701,12 +810,27 @@ function handler(req, res) {
       const requested = Array.isArray(parsed.agentIds) ? parsed.agentIds.map((x) => String(x)) : [];
       const pool = team.filter((t) => t.openbotId);
       const autoPick = rebuild || (!requested.length && parsed.auto !== false);
-      const workers = autoPick ? pickAgentsForGoal(goal + '\n' + blueprint, pool, [], Math.max(1, Math.min(6, Number(parsed.maxAgents) || 4))) : (requested.length ? pool.filter((t) => requested.includes(t.id) || requested.includes(t.openbotId)) : pool.filter((t) => t.id !== 'manager').slice(0, 4));
+      let picker = 'manual';
+      let workers;
+      let slices = [];
+      if (autoPick) {
+        const picked = await jevPickAgents(goal + '\n' + blueprint, pool, Math.max(1, Math.min(6, Number(parsed.maxAgents) || 4)));
+        workers = picked.agents;
+        picker = picked.via;
+        slices = picked.slices || [];
+      } else if (requested.length) {
+        workers = pool.filter((t) => requested.includes(t.id) || requested.includes(t.openbotId));
+      } else {
+        workers = pool.filter((t) => t.id !== 'manager').slice(0, 4);
+      }
       const finalWorkers = workers.length ? workers : pool.slice(0, 1);
+      const sliced = !subtasks && !blueprint && slices.length ? planFromSlices(goal, finalWorkers, slices) : null;
       const parts = subtasks || (blueprint ? blueprintToTasks(blueprint) : splitGoal(goal));
-      const plan = finalWorkers.map((w, i) => {
+      const plan = sliced ? sliced.map((item, i) => ({
+        step: i + 1, agentId: item.agent.id, agentName: item.agent.name, role: item.agent.role || item.agent.kind || '', task: item.task, why: item.why, status: 'pending',
+      })) : finalWorkers.map((w, i) => {
         const task = parts[i] || (parts.length ? ('Koordine ol: ' + parts[i % parts.length]) : goal);
-        return { step: i + 1, agentId: w.id, agentName: w.name, role: w.role || w.kind || '', task, status: 'pending' };
+        return { step: i + 1, agentId: w.id, agentName: w.name, role: w.role || w.kind || '', task, why: picker === 'jev' ? 'Jev bu ajanı seçti' : '', status: 'pending' };
       });
       const claimed = claimPaths(plan);
       const runId = 'swarm-' + Date.now();
@@ -718,6 +842,10 @@ function handler(req, res) {
         if (called.length < 5) called.push(p.agentId);
       }
       if (called.length) broadcast({ hook: 'Meeting', ids: called, holdMs: 50000, text: goal });
+      if (slices.length) broadcast({ hook: 'SwarmAssign', agent: 'manager', text: 'Jev böldü: ' + plan.map((p) => p.agentName + ' / ' + (p.why || p.task)).join('; ').slice(0, 170) });
+      for (const p of plan) {
+        if (p.why) broadcast({ hook: 'SwarmAssign', agent: p.agentId, text: p.task + ' — ' + p.why });
+      }
       for (const p of plan) {
         const text = rebuild ? [
           'Swarm gorevi (Agent Office): bu adresteki sayfayi yeniden kur.',
@@ -742,7 +870,7 @@ function handler(req, res) {
         broadcast({ hook: 'Log', agent: p.agentId, text: out.ok ? ('Swarm gorevi gonderildi: ' + p.task.slice(0, 90)) : ('Swarm gonderim hatasi: ' + (out.error || 'bilinmiyor')), severity: out.ok ? 'info' : 'error', level: out.ok ? 'info' : 'error' });
       }
       run.status = run.results.some(r => r.ok) ? 'running' : 'error';
-      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), runId, goal, plan: run.plan, blueprint, results: run.results, autoPick, locks: run.locks, conflicts: run.conflicts }));
+      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), runId, goal, plan: run.plan, blueprint, results: run.results, autoPick, picker, locks: run.locks, conflicts: run.conflicts }));
     }).catch((e) => res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e?.message || e || 'Invalid JSON') })));
     return;
   }

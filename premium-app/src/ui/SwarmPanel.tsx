@@ -4,7 +4,7 @@ import { AGENT_IDS } from '../core/types';
 import { AgentBadge, Btn, Section } from './common';
 
 type SwarmResult = { agentId: string; agentName: string; ok: boolean; error: string | null; task?: string; status?: string; latest?: { status?: string; lastReply?: string; updatedAt?: number }; evidence?: { paths?: string[]; urls?: string[]; diff?: boolean } };
-type PlanItem = { step: number; agentId: string; agentName: string; role: string; task?: string };
+type PlanItem = { step: number; agentId: string; agentName: string; role: string; task?: string; why?: string };
 
 const TEMPLATES = [
   { label: 'UI yeniden yap', goal: 'Bu arayuzu yeniden insa et: mevcut yapıyı koru, premium gorunum ver, hatalari duzelt.', blueprint: '' },
@@ -50,7 +50,7 @@ export function SwarmPanel() {
       setRunId(String(j.runId || ''));
       setLocks(Array.isArray(j.locks) ? j.locks : []);
       setConflicts(Array.isArray(j.conflicts) ? j.conflicts : []);
-      setInfo('Görevler dağıtıldı.');
+      setInfo(j.picker === 'jev' ? 'Jev ajanları seçti. Görevler dağıtıldı.' : 'Görevler dağıtıldı.');
     } catch (e: any) { setErr(e?.message || String(e)); }
     finally { setBusy(false); }
   };
@@ -247,7 +247,7 @@ export function SwarmPanel() {
         <Btn onClick={refreshStatus} disabled={!runId}>Durum yenile</Btn>
         <Btn onClick={coordinate} disabled={!runId || coordBusy}>{coordBusy ? 'Özetleniyor…' : 'Koordine et / özetle'}</Btn>
         <Btn onClick={autopilot} disabled={!runId || autoBusy}>{autoBusy ? 'Çalışıyor…' : 'Otopilot turu'}</Btn>
-        <span className="text-[11px] text-muted">{autoPick ? 'ajanlar otomatik seçilir' : `${selected.length} ajan seçili`}</span>
+        <span className="text-[11px] text-muted">{autoPick ? 'Jev uygun ajanı seçer' : `${selected.length} ajan seçili`}</span>
       </div>
       {info && <div className="mt-2 rounded-lg bg-emerald-400/10 px-2 py-1.5 text-[12px] text-emerald-200">{info}</div>}
       {err && <div className="mt-2 rounded-lg bg-red-400/10 px-2 py-1.5 text-[12px] text-red-200">{err}</div>}
@@ -279,6 +279,7 @@ export function SwarmPanel() {
                   <span className={`text-[10.5px] font-bold ${color}`}>{st}</span>
                 </div>
                 {p.task && <div className="mt-1 pl-6 text-[11px] text-muted">Görev: <span className="text-ink/80">{p.task}</span></div>}
+                {p.why && <div className="mt-1 pl-6 text-[11px] text-sky-200/90">Neden: {p.why}</div>}
                 {r?.evidence?.paths?.length ? <div className="mt-1 pl-6 text-[11px] text-muted">Kanıt: <span className="text-ink/75">{r.evidence.paths.slice(0,2).join(' | ')}</span>{r.evidence.diff ? <span className="ml-1 text-emerald-300">(diff)</span> : ''}</div> : null}
                 {r?.latest?.lastReply && <div className="mt-1 pl-6 text-[11px] text-muted line-clamp-2">Yanıt: <span className="text-ink/75">{r.latest.lastReply}</span></div>}
                 {r?.error && <div className="mt-1 pl-6 text-[11px] text-red-300">{r.error}</div>}
