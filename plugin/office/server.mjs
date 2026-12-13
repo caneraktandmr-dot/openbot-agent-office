@@ -18,6 +18,7 @@ import { PORTS, probe, writeState, clearState } from './net.mjs';
 import { startDocker } from './watch-docker.mjs';
 import { startFiles } from './watch-files.mjs';
 import { computeTeam, signature } from './team.mjs';
+import { jevVia, resultSettled, directorSentence, statusIsForThisSend } from './swarm-note.mjs';
 
 const project = process.env.AGENT_OFFICE_PROJECT || process.cwd();
 const config = loadConfig(project); // o'zgarganda joyida yangilanadi
@@ -33,41 +34,35 @@ const collabUsers = new Map(); // roomId -> Map of clientId -> userName
 const CONTROL_FILE = path.join(project, '.bridge-control.json');
 
 let bridgeChild = null;
+const quiet = { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'], timeout: 8000, windowsHide: true };
+let bridgeScan = { at: 0, pids: [] };
 function bridgePids() {
   const found = [];
-  // If we spawned it, trust the child handle first.
-  if (bridgeChild && bridgeChild.pid) {
+  // The handle we started is enough. Asking Windows opens a command window.
+  if (bridgeChild && bridgeChild.pid && !bridgeChild.killed) {
     try { process.kill(bridgeChild.pid, 0); found.push(bridgeChild.pid); } catch { /* exited */ }
   }
+  if (found.length) return found.filter((n) => n !== process.pid);
+  const now = Date.now();
+  if (now - bridgeScan.at < 60_000) return bridgeScan.pids.filter((n) => n !== process.pid);
+  bridgeScan.at = now;
   try {
     if (process.platform === 'win32') {
-      try {
-        const out = execSync('wmic process where "name=\'node.exe\'" get ProcessId,CommandLine /FORMAT:CSV', { encoding: 'utf8', stdio: ['ignore','pipe','ignore'], timeout: 5000 });
-        for (const line of out.split(/\r?\n/)) {
-          if (line.toLowerCase().includes('openbot-bridge.mjs')) {
-            const m = line.trim().match(/(\d+)\s*$/);
-            if (m) found.push(Number(m[1]));
-          }
-        }
-      } catch {}
-      if (!found.length) {
-        try {
-          const ps = "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { \$_.CommandLine -match 'openbot-bridge' } | Select-Object -ExpandProperty ProcessId";
-          const out = execSync('powershell -NoProfile -Command "' + ps + '"', { encoding: 'utf8', stdio: ['ignore','pipe','ignore'], timeout: 8000 });
-          for (const v of out.split(/\r?\n/)) { const n = Number(String(v).trim()); if (Number.isFinite(n) && n > 0) found.push(n); }
-        } catch {}
-      }
+      const ps = "Get-CimInstance Win32_Process -Filter \"Name='node.exe'\" | Where-Object { $_.CommandLine -match 'openbot-bridge' } | Select-Object -ExpandProperty ProcessId";
+      const out = execSync('powershell.exe -NoProfile -NonInteractive -WindowStyle Hidden -Command "' + ps + '"', quiet);
+      for (const v of out.split(/\r?\n/)) { const n = Number(String(v).trim()); if (Number.isFinite(n) && n > 0) found.push(n); }
     } else {
-      const out = execSync("ps -eo pid,args", { encoding: 'utf8', stdio: ['ignore','pipe','ignore'], timeout: 5000 });
-      for (const line of out.split(/\n/)) { if(line.includes('openbot-bridge.mjs')) { const m=line.trim().match(/^(\d+)/); if(m) found.push(Number(m[1])); } }
+      const out = execSync('ps -eo pid,args', quiet);
+      for (const line of out.split(/\n/)) { if (line.includes('openbot-bridge.mjs')) { const m = line.trim().match(/^(\d+)/); if (m) found.push(Number(m[1])); } }
     }
-  } catch {}
-  return [...new Set(found)].filter(n => n && n > 0 && n !== process.pid);
+  } catch { /* hidden, and empty if the lookup fails */ }
+  bridgeScan.pids = [...new Set(found)].filter((n) => n && n > 0 && n !== process.pid);
+  return bridgeScan.pids;
 }
 function stopBridge() {
   const pids = bridgePids();
   for (const pid of pids) { try { process.kill(pid, 'SIGTERM'); } catch {} }
-  if (process.platform === 'win32') { for (const pid of pids) { try { execSync('taskkill /PID ' + pid + ' /F', { stdio:'ignore', timeout:5000 }); } catch {} } }
+  if (process.platform === 'win32') { for (const pid of pids) { try { execSync('taskkill /PID ' + pid + ' /F', { stdio: 'ignore', timeout: 5000, windowsHide: true }); } catch {} } }
   if (bridgeChild && !bridgeChild.killed) { try { bridgeChild.kill(); } catch {} }
   bridgeChild = null;
   return pids.length;
@@ -218,11 +213,13 @@ async function jevPickAgents(goal, pool, max = 4) {
       .filter((slice) => slice.noul >= 0.6)
       .sort((a, b) => b.noul - a.noul)
       .slice(0, 4);
-    if (!owner || owner === 'none' || confidence < 0.4) return { agents: keyword.slice(0, Math.max(count, slices.length || 1)), via: 'keyword', slices };
+    const via = jevVia(owner, confidence);
+    const score = Number.isFinite(confidence) ? confidence : 0;
+    if (via === 'unsure') return { agents: keyword.slice(0, Math.max(count, slices.length || 1)), via, slices, confidence: score };
     const chosen = shortlist.find((agent) => agent.id === owner);
-    if (!chosen) return { agents: keyword, via: 'keyword', slices };
+    if (!chosen) return { agents: keyword.slice(0, Math.max(count, slices.length || 1)), via: 'unsure', slices, confidence: score };
     const rest = shortlist.filter((agent) => agent.id !== chosen.id);
-    return { agents: [chosen, ...rest].slice(0, Math.max(count, slices.length || 1)), via: 'jev', slices };
+    return { agents: [chosen, ...rest].slice(0, Math.max(count, slices.length || 1)), via: 'jev', slices, confidence: score };
   } catch {
     return { agents: keyword, via: 'keyword', slices: [] };
   } finally {
@@ -536,6 +533,15 @@ function queryOpenBotHistory(limit = 40) {
   } finally { db.close(); }
 }
 
+function noteDirector(run) {
+  if (!run || run.summary || run.status === 'held') return;
+  if (!Array.isArray(run.results) || !run.results.length || !run.results.every(resultSettled)) return;
+  const text = directorSentence(run);
+  run.summary = { at: Date.now(), leader: 'Direktör', ok: true, text, local: true, conflicts: run.conflicts || [] };
+  run.status = 'done';
+  broadcast({ hook: 'SwarmAssign', agent: 'manager', text });
+}
+
 function broadcast(ev) {
   if (ev.hook === 'Service') services.set(ev.id, ev);
   if (ev.hook === 'Log') { recentLogs.push(ev); if (recentLogs.length > 40) recentLogs.shift(); }
@@ -811,6 +817,7 @@ function handler(req, res) {
       const pool = team.filter((t) => t.openbotId);
       const autoPick = rebuild || (!requested.length && parsed.auto !== false);
       let picker = 'manual';
+      let confidence = null;
       let workers;
       let slices = [];
       if (autoPick) {
@@ -818,6 +825,8 @@ function handler(req, res) {
         workers = picked.agents;
         picker = picked.via;
         slices = picked.slices || [];
+        confidence = Number.isFinite(Number(picked.confidence)) ? Number(picked.confidence) : null;
+        if (rebuild && picker === 'unsure') picker = 'keyword';
       } else if (requested.length) {
         workers = pool.filter((t) => requested.includes(t.id) || requested.includes(t.openbotId));
       } else {
@@ -834,8 +843,16 @@ function handler(req, res) {
       });
       const claimed = claimPaths(plan);
       const runId = 'swarm-' + Date.now();
-      const run = { id: runId, goal, blueprint: blueprint.slice(0, 500), createdAt: Date.now(), plan, results: [], summary: null, status: 'running', assignmentLocks: claimed.locks, locks: claimed.locks, conflicts: claimed.conflicts, rebuild };
+      const hold = autoPick && picker === 'unsure';
+      if (hold) {
+        for (const item of plan) { item.why = 'Jev emin değil, gönderilmedi'; item.status = 'held'; }
+      }
+      const run = { id: runId, goal, blueprint: blueprint.slice(0, 500), createdAt: Date.now(), plan, results: [], summary: null, status: hold ? 'held' : 'running', picker, confidence, assignmentLocks: claimed.locks, locks: claimed.locks, conflicts: claimed.conflicts, rebuild };
       swarmRuns.set(runId, run);
+      if (hold) {
+        res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, held: true, runId, goal, plan: run.plan, blueprint, results: [], autoPick, picker: 'unsure', confidence, locks: run.locks, conflicts: run.conflicts }));
+        return;
+      }
       const called = [];
       for (const p of plan) {
         if (p.agentId === 'manager' || p.agentId === 'director') continue;
@@ -870,7 +887,7 @@ function handler(req, res) {
         broadcast({ hook: 'Log', agent: p.agentId, text: out.ok ? ('Swarm gorevi gonderildi: ' + p.task.slice(0, 90)) : ('Swarm gonderim hatasi: ' + (out.error || 'bilinmiyor')), severity: out.ok ? 'info' : 'error', level: out.ok ? 'info' : 'error' });
       }
       run.status = run.results.some(r => r.ok) ? 'running' : 'error';
-      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), runId, goal, plan: run.plan, blueprint, results: run.results, autoPick, picker, locks: run.locks, conflicts: run.conflicts }));
+      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), held: false, runId, goal, plan: run.plan, blueprint, results: run.results, autoPick, picker, confidence, locks: run.locks, conflicts: run.conflicts }));
     }).catch((e) => res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e?.message || e || 'Invalid JSON') })));
     return;
   }
@@ -917,6 +934,7 @@ function handler(req, res) {
       const runId = String(parsed.runId || '').trim();
       const run = swarmRuns.get(runId);
       if (!run) { res.writeHead(404, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'run bulunamadi' })); return; }
+      if (run.status === 'held') { res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, held: true, error: 'Görev gitmedi. Önce ajan seç.', run })); return; }
       for (const r of run.results) {
         if (!r.openbotId) continue;
         const st = queryAgentStatus(r.openbotId);
@@ -942,6 +960,7 @@ function handler(req, res) {
       const runId = String(parsed.runId || '').trim();
       const run = swarmRuns.get(runId);
       if (!run) { res.writeHead(404, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'run bulunamadi' })); return; }
+      if (run.status === 'held') { res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, held: true, error: 'Görev gitmedi. Önce ajan seç.', run })); return; }
       run.round = Number(run.round || 0) + 1;
       if (run.round > 3) { res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: false, error: 'maksimum tur (3) doldu', run })); return; }
       for (const r of run.results) {
@@ -984,9 +1003,16 @@ function handler(req, res) {
     const runId = String(u.searchParams.get('runId') || '');
     const run = swarmRuns.get(runId);
     if (!run) { res.writeHead(404, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'run bulunamadi' })); return; }
-    for (const r of run.results) { if (r.openbotId) { const st = queryAgentStatus(r.openbotId); if (st) { r.latest = st; r.status = st.status || r.status; r.evidence = extractEvidence(st.lastReply || ''); } } }
+    for (const r of run.results) {
+      if (!r.openbotId) continue;
+      const st = queryAgentStatus(r.openbotId);
+      if (!st || !statusIsForThisSend(st, r.sentAt)) continue;
+      r.latest = st;
+      r.status = st.status || r.status;
+      r.evidence = extractEvidence(st.lastReply || '');
+    }
     detectConflicts(run);
-    run.status = run.results.length && run.results.every(r => ['completed','failed','interrupted'].includes(r.latest?.status || '')) ? 'done' : run.status;
+    if (run.status !== 'held') noteDirector(run);
     res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ run }));
     return;
   }

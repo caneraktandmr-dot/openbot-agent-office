@@ -61,11 +61,11 @@ export function startDocker(config, emit, status, resolve, sev) {
       list = await dockerPs();
       if (status.docker !== 'on') { status.docker = 'on'; warned = false; }
     } catch (e) {
-      if (!warned) {
-        status.docker = /ENOENT/.test(String(e?.code ?? e)) ? 'not installed' : 'not reachable';
-        warned = true;
-      }
-      setTimeout(poll, 15_000);
+      const missing = /ENOENT/.test(String(e?.code ?? e));
+      status.docker = missing ? 'not installed' : 'not reachable';
+      warned = true;
+      // Docker's Windows launcher is a command file. Retrying it pops a window.
+      if (!missing) setTimeout(poll, 300_000);
       return;
     }
 

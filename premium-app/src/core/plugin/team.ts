@@ -122,7 +122,12 @@ export function applyTeam(team: TeamRole[]): AgentId[] {
       color: KIND_COLOR[r.kind || ''] ?? COLORS[i % COLORS.length],
       bio: r.role || '',
     };
-    SEAT_MODEL[id] = CAST[i % CAST.length];
+    const who = `${kind} ${roleText}`;
+    SEAT_MODEL[id] = /security|güvenlik|guvenlik/.test(who)
+      ? (i % 2 === 0 ? 'SK_Chr_Security_Male_01' : 'SK_Chr_Security_Female_01')
+      : /clean|temizlik/.test(who)
+        ? (i % 2 === 0 ? 'SK_Chr_Cleaner_Male_01' : 'SK_Chr_Cleaner_Female_01')
+        : CAST[i % CAST.length];
     SEAT_PALETTE[id] = PALETTES[i % PALETTES.length];
     const wear: Wearable[] =
       kind.includes('qa') || roleText.includes('test')

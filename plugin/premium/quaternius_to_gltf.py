@@ -26,6 +26,14 @@ BONE_MAP = {
     "foot_l": "Foot_L",
     "thigh_r": "Thigh_R",
     "foot_r": "Foot_R",
+    "lowerarm_l": "lowerarm_l",
+    "lowerarm_r": "lowerarm_r",
+    "calf_l": "calf_l",
+    "calf_r": "calf_r",
+    "spine_01": "spine_01",
+    "spine_02": "spine_02",
+    "spine_03": "spine_03",
+    "neck_01": "neck_01",
 }
 
 CHARACTERS = [
@@ -106,8 +114,8 @@ def build_character(name, is_female, hair_file, cloth_col, hair_col, skin_col):
                 else:
                     obj.data.materials[i] = skin_mat if i > 0 else cloth_mat
 
-    # Import modular outfit (Peasant for Business/Cleaner/Developer, Ranger for Security/Boss)
-    outfit_style = "Ranger" if ("Security" in name or "Boss" in name) else "Peasant"
+    # Office clothes for every role. Ranger pieces read as armor, so they stay out.
+    outfit_style = "Peasant"
     outfit_file = f"{'Female' if is_female else 'Male'}_{outfit_style}.gltf"
     outfit_path = os.path.join(OUTFITS_DIR, outfit_file)
     if os.path.exists(outfit_path) and arm:

@@ -31,6 +31,7 @@ export function SwarmPanel() {
   const [summary, setSummary] = useState<any>(null);
   const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
+  const [held, setHeld] = useState(false);
   const watchSummary = useRef(false);
 
   const candidates = useMemo(() => AGENT_IDS.filter((id) => agents[id] && !agents[id].vacant && id !== 'manager'), [agents]);
@@ -40,7 +41,7 @@ export function SwarmPanel() {
   const run = async () => {
     const g = goal.trim();
     if (!g || busy) return;
-    setBusy(true); setErr(''); setInfo(''); setResults([]); setSummary(null); setConflicts([]); setLocks([]);
+    setBusy(true); setErr(''); setInfo(''); setHeld(false); setResults([]); setSummary(null); setConflicts([]); setLocks([]);
     try {
       const r = await fetch('/swarm/run', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ goal: g, blueprint: blueprint.trim(), agentIds: autoPick ? [] : selected, auto: autoPick }) });
       const j = await r.json().catch(() => ({}));
@@ -50,7 +51,20 @@ export function SwarmPanel() {
       setRunId(String(j.runId || ''));
       setLocks(Array.isArray(j.locks) ? j.locks : []);
       setConflicts(Array.isArray(j.conflicts) ? j.conflicts : []);
-      setInfo(j.picker === 'jev' ? 'Jev ajanları seçti. Görevler dağıtıldı.' : 'Görevler dağıtıldı.');
+      const paused = !!j.held || j.picker === 'unsure';
+      setHeld(paused);
+      if (paused) {
+        watchSummary.current = false;
+        setAutoPick(false);
+        const ids = (Array.isArray(j.plan) ? j.plan : []).map((p: PlanItem) => p.agentId).filter(Boolean);
+        if (ids.length) setSelected(ids);
+        const score = Number(j.confidence);
+        const pct = Number.isFinite(score) ? ` (${Math.round(score * 100)}%)` : '';
+        setInfo(`Jev emin değil${pct}. Görev gitmedi. Ajanları sen seç.`);
+      } else {
+        watchSummary.current = true;
+        setInfo(j.picker === 'jev' ? 'Jev ajanları seçti. Görevler dağıtıldı.' : 'Görevler dağıtıldı.');
+      }
     } catch (e: any) { setErr(e?.message || String(e)); }
     finally { setBusy(false); }
   };
@@ -66,15 +80,13 @@ export function SwarmPanel() {
       setResults(Array.isArray(run.results) ? run.results : results);
       setConflicts(Array.isArray(run.conflicts) ? run.conflicts : []);
       setLocks(Array.isArray(run.locks) ? run.locks : []);
-      if (run.summary) setSummary(run.summary);
-      const list = Array.isArray(run.results) ? run.results : [];
-      const done = list.length > 0 && list.every((r: SwarmResult) => {
-        const st = r.latest?.status || r.status || '';
-        return ['completed', 'failed', 'error', 'interrupted', 'send_error'].includes(st) || (r.latest?.lastReply || '').length > 40;
-      });
-      if (watchSummary.current && done && !run.summary) {
-        watchSummary.current = false;
-        void coordinate();
+      if (run.status === 'held') setHeld(true);
+      if (run.summary) {
+        setSummary(run.summary);
+        if (watchSummary.current) {
+          watchSummary.current = false;
+          setInfo(run.summary.local ? 'Direktörün ekranına özet yazıldı.' : 'Koordinasyon özeti hazır.');
+        }
       }
     } catch (e: any) { setErr(e?.message || String(e)); }
   };
@@ -245,11 +257,11 @@ export function SwarmPanel() {
       <div className="mt-2 flex items-center gap-2 flex-wrap">
         <Btn variant="primary" onClick={run} disabled={!goal.trim() || busy}>{busy ? 'Dağıtılıyor…' : 'Swarm başlat'}</Btn>
         <Btn onClick={refreshStatus} disabled={!runId}>Durum yenile</Btn>
-        <Btn onClick={coordinate} disabled={!runId || coordBusy}>{coordBusy ? 'Özetleniyor…' : 'Koordine et / özetle'}</Btn>
-        <Btn onClick={autopilot} disabled={!runId || autoBusy}>{autoBusy ? 'Çalışıyor…' : 'Otopilot turu'}</Btn>
-        <span className="text-[11px] text-muted">{autoPick ? 'Jev uygun ajanı seçer' : `${selected.length} ajan seçili`}</span>
+        <Btn onClick={coordinate} disabled={!runId || held || coordBusy}>{coordBusy ? 'Özetleniyor…' : 'Koordine et / özetle'}</Btn>
+        <Btn onClick={autopilot} disabled={!runId || held || autoBusy}>{autoBusy ? 'Çalışıyor…' : 'Otopilot turu'}</Btn>
+        <span className="text-[11px] text-muted">{autoPick ? 'Jev uygun ajanı seçer. Emin değilse görev gitmez.' : `${selected.length} ajan seçili`}</span>
       </div>
-      {info && <div className="mt-2 rounded-lg bg-emerald-400/10 px-2 py-1.5 text-[12px] text-emerald-200">{info}</div>}
+      {info && <div className={`mt-2 rounded-lg px-2 py-1.5 text-[12px] ${held ? 'bg-amber-400/10 text-amber-100' : 'bg-emerald-400/10 text-emerald-200'}`}>{info}</div>}
       {err && <div className="mt-2 rounded-lg bg-red-400/10 px-2 py-1.5 text-[12px] text-red-200">{err}</div>}
       {locks.length > 0 && (
         <div className="mt-2 rounded-lg bg-sky-400/10 px-2 py-1.5 text-[12px] text-sky-100">
@@ -269,7 +281,7 @@ export function SwarmPanel() {
           {plan.map((p) => {
             const r = results.find((x) => x.agentId === p.agentId && (x.task === p.task || !p.task));
             const st = r?.latest?.status || r?.status || (r ? (r.ok ? 'sent' : 'error') : 'plan');
-            const color = st === 'completed' ? 'text-emerald-300' : (st === 'failed' || st === 'interrupted' || st === 'error' || st === 'send_error') ? 'text-red-300' : st === 'in_progress' ? 'text-amber-200' : 'text-muted';
+            const color = st === 'completed' ? 'text-emerald-300' : (st === 'failed' || st === 'interrupted' || st === 'error' || st === 'send_error') ? 'text-red-300' : (st === 'in_progress' || st === 'held') ? 'text-amber-200' : 'text-muted';
             return (
               <div key={p.agentId + p.step} className="rounded-lg bg-black/20 px-2 py-1.5 text-[12px]">
                 <div className="flex items-center gap-2">
