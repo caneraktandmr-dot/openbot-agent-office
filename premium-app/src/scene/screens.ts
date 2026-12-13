@@ -8,6 +8,31 @@ export interface ScreenState {
   task?: Task;
   tasks: Task[];
   t: number; // seconds, for cursors and small animations
+  selected?: boolean;
+}
+
+function resultOf(text: string) {
+  const paths = [...new Set((text.match(/[A-Za-z]:\\[^\s"']+|\/(?:[\w.-]+\/)+[\w.-]+/g) || []).map((p) => p.replace(/[),.;]+$/, '')))];
+  const diff = /(^diff --git|^@@|^\+\+\+ |^--- )/m.test(text);
+  const summary = text.replace(/\s+/g, ' ').trim();
+  return { path: paths[0] || '', diff, summary };
+}
+
+function resultBoard(ctx: CanvasRenderingContext2D, w: number, h: number, s: ScreenState) {
+  const found = resultOf(s.task?.title || '');
+  if (!s.selected && !found.path) return;
+  const barH = s.selected ? 78 : 46;
+  ctx.fillStyle = 'rgba(8, 12, 20, 0.92)';
+  ctx.fillRect(0, h - barH, w, barH);
+  ctx.fillStyle = '#38bdf8';
+  ctx.fillRect(0, h - barH, w, 2);
+  ctx.font = `700 13px ${FONT}`;
+  ctx.fillStyle = '#e2e8f0';
+  ctx.fillText(found.path ? fitText(ctx, found.path, w - 28) : 'Sonuç: dosya yolu yok', 14, h - barH + 20);
+  ctx.font = `500 12px ${FONT}`;
+  ctx.fillStyle = found.diff ? '#86efac' : '#94a3b8';
+  const line = found.diff ? 'Değişiklik var. ' : '';
+  ctx.fillText(fitText(ctx, (line + (found.summary || 'Yanıt bekleniyor.')).slice(0, 180), w - 28), 14, h - barH + 40);
 }
 
 const BG = '#0f141f';
@@ -316,7 +341,8 @@ function errorScreen(ctx: CanvasRenderingContext2D, w: number, h: number, s: Scr
 
 export function drawScreen(ctx: CanvasRenderingContext2D, w: number, h: number, s: ScreenState) {
   ctx.clearRect(0, 0, w, h);
-  if (s.agent.status === 'error') return errorScreen(ctx, w, h, s);
-  if (s.agent.place !== 'desk' || s.agent.status === 'paused') return locked(ctx, w, h, s);
-  (APPS[s.agent.id] ?? developer)(ctx, w, h, s);
+  if (s.agent.status === 'error') errorScreen(ctx, w, h, s);
+  else if (s.agent.place !== 'desk' || s.agent.status === 'paused') locked(ctx, w, h, s);
+  else (APPS[s.agent.id] ?? developer)(ctx, w, h, s);
+  resultBoard(ctx, w, h, s);
 }

@@ -12,7 +12,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, execSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
-import { UI_DIR, PREMIUM_UI_DIR, MODELS_DIR, premiumReady, loadConfig, resolveAgent, makeClassifier } from './common.mjs';
+import { HERE, UI_DIR, PREMIUM_UI_DIR, MODELS_DIR, premiumReady, loadConfig, resolveAgent, makeClassifier } from './common.mjs';
 import { settingsFrom } from './severity.mjs';
 import { PORTS, probe, writeState, clearState } from './net.mjs';
 import { startDocker } from './watch-docker.mjs';
@@ -255,29 +255,117 @@ async function fetchBlueprint(url) {
   return { kind: 'html', url: u.toString(), contentType: ct, bytes: buf.length, title, headings, buttons, nav, text };
 }
 
+function runPs(script, ms = 8000) {
+  return new Promise((resolve, reject) => {
+    const child = spawn('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', script], { windowsHide: true });
+    let out = '';
+    let err = '';
+    const timer = setTimeout(() => { child.kill(); reject(new Error('timeout')); }, ms);
+    child.stdout.on('data', (d) => { out += d; });
+    child.stderr.on('data', (d) => { err += d; });
+    child.on('close', (code) => {
+      clearTimeout(timer);
+      if (code === 0) resolve(out.trim());
+      else reject(new Error(err.trim() || 'powershell'));
+    });
+  });
+}
+function textFromGrid(raw) {
+  const rows = String(raw || '').trim().split(';').map((line) => line.split(',').map(Number)).filter((r) => r.length > 2 && r.every((n) => Number.isFinite(n)));
+  if (rows.length < 4) return null;
+  const w = rows[0].length;
+  const mean = (list) => list.reduce((a, b) => a + b, 0) / list.length;
+  const rowMean = rows.map(mean);
+  const q = Math.floor(rows.length / 4);
+  const top = mean(rowMean.slice(0, q));
+  const mid = mean(rowMean.slice(q, q * 3));
+  const bot = mean(rowMean.slice(q * 3));
+  const left = mean(rows.flatMap((r) => r.slice(0, Math.max(1, Math.floor(w * 0.22)))));
+  const rest = mean(rows.flatMap((r) => r.slice(Math.floor(w * 0.22))));
+  const lines = [];
+  lines.push(Math.abs(top - mid) > 18 ? 'Ust serit: sayfanin ustunde ayri bir bant var.' : 'Ust serit yok; icerik yukaridan basliyor.');
+  lines.push(Math.abs(left - rest) > 15 ? 'Sol sutun: kenarda menu veya yan panel var.' : 'Yan panel yok; tek ana alan.');
+  lines.push('Ana icerik ortada.');
+  lines.push(Math.abs(bot - mid) > 18 ? 'Alt serit var.' : 'Ayri altbilgi seridi yok.');
+  return lines.join('\n');
+}
+async function layoutOfImage(buf) {
+  const file = path.join(os.tmpdir(), `ao-shot-${Date.now()}-${Math.random().toString(36).slice(2)}.bin`);
+  fs.writeFileSync(file, buf);
+  const psPath = file.replace(/'/g, "''");
+  try {
+    const grid = await runPs(`
+Add-Type -AssemblyName System.Drawing
+$img = [System.Drawing.Bitmap]::FromFile('${psPath}')
+$w = 36; $h = 20
+$rows = New-Object System.Collections.Generic.List[string]
+for ($y = 0; $y -lt $h; $y++) {
+  $vals = @()
+  $py = [int]($y * ($img.Height - 1) / ($h - 1))
+  for ($x = 0; $x -lt $w; $x++) {
+    $px = $img.GetPixel([int]($x * ($img.Width - 1) / ($w - 1)), $py)
+    $vals += [int](($px.R + $px.G + $px.B) / 3)
+  }
+  $rows.Add(($vals -join ','))
+}
+$img.Dispose()
+$rows -join ';'
+`);
+    return textFromGrid(grid);
+  } catch {
+    return null;
+  } finally {
+    fs.rm(file, { force: true }, () => {});
+  }
+}
 async function describeImage(dataUrl) {
   const raw = String(dataUrl || '');
   const b64 = raw.includes(',') ? raw.slice(raw.indexOf(',') + 1) : raw;
-  if (b64.length < 80 || b64.length > 4_000_000) return null;
-  const prompt = 'Bu bir arayuz ekran goruntusu. Yalnizca gorunen yapiyi Turkce kisa maddelerle yaz: ust bolum, menu, ana icerik, dugmeler, yan panel veya altbilgi. Uydurma.';
-  for (const model of ['qwen4:latest', 'gemma4:12b']) {
-    try {
-      const r = await fetch('http://127.0.0.1:11434/api/chat', {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ model, stream: false, messages: [{ role: 'user', content: prompt, images: [b64] }] }),
-        signal: AbortSignal.timeout(18000),
-      });
-      if (!r.ok) continue;
+  if (b64.length < 40 || b64.length > 4_000_000) return null;
+  let buf;
+  try { buf = Buffer.from(b64, 'base64'); } catch { return null; }
+  if (buf.length < 24) return null;
+  const pixels = await layoutOfImage(buf);
+  let modelText = '';
+  let model = '';
+  try {
+    const r = await fetch('http://127.0.0.1:11434/api/chat', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        model: 'qwen4:latest',
+        stream: false,
+        messages: [{ role: 'user', content: 'Bu bir arayuz ekran goruntusu. Yalnizca gorunen yapiyi Turkce kisa maddelerle yaz: ust bolum, menu, ana icerik, dugmeler, yan panel veya altbilgi. Uydurma.', images: [b64] }],
+      }),
+      signal: AbortSignal.timeout(8000),
+    });
+    if (r.ok) {
       const j = await r.json();
-      const text = String(j.message?.content || '').trim();
-      if (text) return { model, text: text.slice(0, 4000) };
-    } catch (e) {
-      const name = String(e?.name || '');
-      if (name === 'TimeoutError' || name === 'AbortError') break;
+      modelText = String(j.message?.content || '').trim();
+      if (modelText) model = 'qwen4:latest';
     }
+  } catch { /* piksel yerlesimi yeter */ }
+  const text = (modelText.length > 40 ? modelText : pixels) || '';
+  if (!text) return null;
+  return { model: model || (pixels ? 'pixels' : ''), text: text.slice(0, 4000) };
+}
+function rebuildTasks(capture, url) {
+  const tasks = [];
+  const fileLine = 'Yanitinin ilk satiri yazdigin dosyanin tam yolu olsun. Ikinci satir kisa degisiklik ozeti.';
+  if (capture?.kind === 'image') {
+    const lines = String(capture.text || '').split(/\n+/).map((s) => s.replace(/^[\s\-*0-9.)]+/, '').trim()).filter((s) => s.length > 8);
+    if (lines.length) {
+      tasks.push(`Ekran goruntusundeki sayfayi yeniden kur. Yapi: ${lines[0]}. ${fileLine}`);
+      for (const line of lines.slice(1, 5)) tasks.push(`Bu bolumu bilesen olarak yaz: ${line}. ${fileLine}`);
+    }
+  } else if (capture) {
+    const title = capture.title || url;
+    tasks.push(`Sayfa kabugunu yeniden kur: ${title}. Adres: ${url}. Ust menu: ${(capture.nav || []).slice(0, 2).join(' | ') || 'yok'}. ${fileLine}`);
+    for (const h of (capture.headings || []).slice(0, 4)) tasks.push(`Bolumu bilesen olarak yaz: ${h}. Adres: ${url}. ${fileLine}`);
+    if ((capture.buttons || []).length) tasks.push(`Etkilesimleri yaz: ${capture.buttons.slice(0, 8).join(', ')}. Adres: ${url}. ${fileLine}`);
   }
-  return null;
+  if (!tasks.length) tasks.push(`Bu adresteki sayfayi yeniden kur: ${url}. ${fileLine}`);
+  return tasks.slice(0, 6);
 }
 function blueprintPlanFromCapture(capture, goal) {
   const tasks = [];
@@ -369,13 +457,28 @@ function sendFile(res, file, headOnly = false) {
   fs.createReadStream(file).pipe(res);
 }
 
+// Surface maps ship with the plugin. The user's own model folder wins when the same file exists.
+const BUNDLED_TEXTURES = path.resolve(HERE, '..', 'premium', 'office-textures');
+function modelFile(urlPath) {
+  const rel = urlPath.slice('/models/'.length);
+  for (const root of [path.resolve(MODELS_DIR), BUNDLED_TEXTURES]) {
+    const file = path.resolve(root, rel);
+    const fromRoot = path.relative(root, file);
+    if (!fromRoot || fromRoot.startsWith('..') || path.isAbsolute(fromRoot)) continue;
+    try {
+      if (fs.existsSync(file) && fs.statSync(file).isFile()) return file;
+    } catch { /* missing or unreadable */ }
+  }
+  return null;
+}
+
 function serveStatic(req, res) {
   const headOnly = req.method === 'HEAD';
   const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   // the user's own converted models (premium); a missing file is a plain 404
   if (url.startsWith('/models/')) {
-    const file = path.normalize(path.join(MODELS_DIR, url.slice('/models/'.length)));
-    if (!file.startsWith(MODELS_DIR) || !fs.existsSync(file) || fs.statSync(file).isDirectory()) { res.writeHead(404).end(); return; }
+    const file = modelFile(url);
+    if (!file) { res.writeHead(404).end(); return; }
     sendFile(res, file, headOnly);
     return;
   }
@@ -573,28 +676,56 @@ function handler(req, res) {
     return;
   }
 
-  if (req.method === 'POST' && req.url === '/swarm/run') {
-    void readBody(req).then(async (body) => {
+  if (req.method === 'POST' && req.url === '/swarm/run' || req.method === 'POST' && req.url === '/swarm/rebuild') {
+    const rebuild = req.url === '/swarm/rebuild';
+    void readBody(req, rebuild ? 16_000 : 64_000).then(async (body) => {
       const parsed = JSON.parse(body || '{}');
-      const goal = String(parsed.goal || '').trim().slice(0, 4000);
-      const blueprint = String(parsed.blueprint || '').trim().slice(0, 8000);
+      let goal = String(parsed.goal || '').trim().slice(0, 4000);
+      let blueprint = String(parsed.blueprint || '').trim().slice(0, 8000);
+      let subtasks = null;
+      if (rebuild) {
+        const pageUrl = String(parsed.url || '').trim();
+        if (!pageUrl) { res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'url gerekli' })); return; }
+        const capture = await fetchBlueprint(pageUrl);
+        if (capture.kind === 'image' && capture.dataUrl) {
+          const seen = await describeImage(capture.dataUrl);
+          if (seen) capture.text = seen.text;
+        }
+        blueprint = capture.kind === 'image'
+          ? (capture.text || pageUrl)
+          : [capture.title, ...(capture.headings || []).slice(0, 8), (capture.buttons || []).slice(0, 8).join(', ')].filter(Boolean).join('\n').slice(0, 4000);
+        subtasks = rebuildTasks(capture, pageUrl);
+        goal = 'Bu adresi yeniden yap: ' + pageUrl;
+      }
       if (!goal) { res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'goal gerekli' })); return; }
       const requested = Array.isArray(parsed.agentIds) ? parsed.agentIds.map((x) => String(x)) : [];
       const pool = team.filter((t) => t.openbotId);
-      const autoPick = !requested.length && parsed.auto !== false;
+      const autoPick = rebuild || (!requested.length && parsed.auto !== false);
       const workers = autoPick ? pickAgentsForGoal(goal + '\n' + blueprint, pool, [], Math.max(1, Math.min(6, Number(parsed.maxAgents) || 4))) : (requested.length ? pool.filter((t) => requested.includes(t.id) || requested.includes(t.openbotId)) : pool.filter((t) => t.id !== 'manager').slice(0, 4));
       const finalWorkers = workers.length ? workers : pool.slice(0, 1);
-      const subtasks = blueprint ? blueprintToTasks(blueprint) : splitGoal(goal);
+      const parts = subtasks || (blueprint ? blueprintToTasks(blueprint) : splitGoal(goal));
       const plan = finalWorkers.map((w, i) => {
-        const task = subtasks[i] || (subtasks.length ? ('Koordine ol: ' + subtasks[i % subtasks.length]) : goal);
+        const task = parts[i] || (parts.length ? ('Koordine ol: ' + parts[i % parts.length]) : goal);
         return { step: i + 1, agentId: w.id, agentName: w.name, role: w.role || w.kind || '', task, status: 'pending' };
       });
       const claimed = claimPaths(plan);
       const runId = 'swarm-' + Date.now();
-      const run = { id: runId, goal, blueprint: blueprint.slice(0, 500), createdAt: Date.now(), plan, results: [], summary: null, status: 'running', assignmentLocks: claimed.locks, locks: claimed.locks, conflicts: claimed.conflicts };
+      const run = { id: runId, goal, blueprint: blueprint.slice(0, 500), createdAt: Date.now(), plan, results: [], summary: null, status: 'running', assignmentLocks: claimed.locks, locks: claimed.locks, conflicts: claimed.conflicts, rebuild };
       swarmRuns.set(runId, run);
+      const called = [];
       for (const p of plan) {
-        const text = [
+        if (p.agentId === 'manager' || p.agentId === 'director') continue;
+        if (called.length < 5) called.push(p.agentId);
+      }
+      if (called.length) broadcast({ hook: 'Meeting', ids: called, holdMs: 50000, text: goal });
+      for (const p of plan) {
+        const text = rebuild ? [
+          'Swarm gorevi (Agent Office): bu adresteki sayfayi yeniden kur.',
+          'Hedef: ' + goal,
+          'Mavi plan: ' + blueprint.slice(0, 1200),
+          'Senin alt gorevin: ' + p.task,
+          'Baska ajanin kilitledigi dosyaya dokunma.',
+        ].join('\n') : [
           'Swarm gorevi (Agent Office).',
           'Hedef: ' + goal,
           blueprint ? ('Mavi plan/baglam: ' + blueprint.slice(0, 1200)) : null,
@@ -611,8 +742,8 @@ function handler(req, res) {
         broadcast({ hook: 'Log', agent: p.agentId, text: out.ok ? ('Swarm gorevi gonderildi: ' + p.task.slice(0, 90)) : ('Swarm gonderim hatasi: ' + (out.error || 'bilinmiyor')), severity: out.ok ? 'info' : 'error', level: out.ok ? 'info' : 'error' });
       }
       run.status = run.results.some(r => r.ok) ? 'running' : 'error';
-      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), runId, goal, plan: run.plan, results: run.results, autoPick, locks: run.locks, conflicts: run.conflicts }));
-    }).catch(() => res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'Invalid JSON' })));
+      res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: run.results.some(r => r.ok), runId, goal, plan: run.plan, blueprint, results: run.results, autoPick, locks: run.locks, conflicts: run.conflicts }));
+    }).catch((e) => res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: String(e?.message || e || 'Invalid JSON') })));
     return;
   }
 

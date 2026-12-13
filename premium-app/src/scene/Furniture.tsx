@@ -32,6 +32,7 @@ function MonitorScreen({ id, w, h }: { id: AgentId; w: number; h: number }) {
     const agent = s.agents[id];
     drawScreen(canvas.getContext('2d')!, canvas.width, canvas.height, {
       agent, task: agent.currentTaskId ? s.tasks[agent.currentTaskId] : undefined, tasks: Object.values(s.tasks), t: clockT.current,
+      selected: s.selectedId === id,
     });
     texture.needsUpdate = true;
   });

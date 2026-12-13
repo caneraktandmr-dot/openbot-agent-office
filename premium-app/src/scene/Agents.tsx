@@ -8,7 +8,7 @@ import { AGENT_IDS, type Agent, type AgentId } from '../core/types';
 import { STATUS_COLOR, STATUS_LABEL } from '../core/agents';
 import type { Pose } from './Avatar';
 import { SyntyAvatar } from './SyntyAvatar';
-import { COFFEE_SPOTS, MEETING_SEATS, SOC_SPOTS, WHITEBOARD_SPOT, deskSeat, visitSpot, type Spot } from '../world/layout';
+import { COFFEE_SPOTS, LOUNGE_SPOTS, MEETING_SEATS, SOC_SPOTS, WHITEBOARD_SPOT, deskSeat, visitSpot, type Spot } from '../world/layout';
 import { findPath, type P } from '../world/nav';
 import { agentBodies, nearby, player } from '../world/runtime';
 import { labelPortal } from './labels';
@@ -40,6 +40,8 @@ function spotFor(a: Agent): { spot: Spot; seated: boolean } {
       return { spot: WHITEBOARD_SPOT, seated: false };
     case 'coffee':
       return { spot: COFFEE_SPOTS[Math.abs(idx) % COFFEE_SPOTS.length], seated: false };
+    case 'lounge':
+      return { spot: LOUNGE_SPOTS[Math.abs(idx) % LOUNGE_SPOTS.length], seated: false };
     case 'security':
       return { spot: SOC_SPOTS[Math.abs(idx) % SOC_SPOTS.length], seated: false };
     case 'visit':

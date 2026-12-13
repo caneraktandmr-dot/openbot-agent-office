@@ -240,6 +240,15 @@ export const FOOSBALL = { x: -7.5, z: 7.4 };
 export const SOFA = { x: -5.0, z: 13.6, w: 2.3, d: 0.85 };
 export const LOUNGE_TABLE = { x: -5.0, z: 12.2, w: 1.0, d: 0.7 };
 export const BEANBAGS: [number, number, string, number][] = [[-7.6, 11.6, 'Chair_BeanBag_01', 0.8], [-3.4, 11.0, 'Chair_BeanBag_02', -0.8], [-8.6, -0.6, 'Chair_BeanBag_03', 0.5], [0.8, 0.2, 'Chair_BeanBag_04', -0.6]];
+/** Standing wait spots in the lounge, clear of the sofa, table and games. */
+export const LOUNGE_SPOTS: Spot[] = [
+  { x: -6.8, z: 10.0, rot: 0.5 },
+  { x: -3.2, z: 10.3, rot: -0.4 },
+  { x: 1.5, z: 8.6, rot: -1.2 },
+  { x: -6.4, z: 4.8, rot: 1.4 },
+  { x: 0.8, z: 4.4, rot: -2.2 },
+  { x: -2.2, z: 3.6, rot: 2.4 },
+];
 
 // ------------------------------------------------------------------ reception
 export const RECEPTION = { x: -15.2, z: 9.0 };

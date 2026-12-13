@@ -10,7 +10,7 @@ export function setAgentIds(ids: AgentId[]) {
 export type AgentStatus = 'idle' | 'thinking' | 'working' | 'completed' | 'error' | 'paused';
 
 /** Named places in the office an agent can be sent to. */
-export type PlaceId = 'desk' | 'meeting' | 'whiteboard' | 'coffee' | 'visit' | 'security';
+export type PlaceId = 'desk' | 'meeting' | 'whiteboard' | 'coffee' | 'visit' | 'security' | 'lounge';
 
 export type Lang = 'en' | 'uz';
 

@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from 'react';
+﻿import { useEffect, useMemo, useRef, useState } from 'react';
 import { useOffice } from '../store/useOffice';
 import { AGENT_IDS } from '../core/types';
 import { AgentBadge, Btn, Section } from './common';
@@ -31,6 +31,7 @@ export function SwarmPanel() {
   const [summary, setSummary] = useState<any>(null);
   const [err, setErr] = useState('');
   const [info, setInfo] = useState('');
+  const watchSummary = useRef(false);
 
   const candidates = useMemo(() => AGENT_IDS.filter((id) => agents[id] && !agents[id].vacant && id !== 'manager'), [agents]);
 
@@ -66,6 +67,15 @@ export function SwarmPanel() {
       setConflicts(Array.isArray(run.conflicts) ? run.conflicts : []);
       setLocks(Array.isArray(run.locks) ? run.locks : []);
       if (run.summary) setSummary(run.summary);
+      const list = Array.isArray(run.results) ? run.results : [];
+      const done = list.length > 0 && list.every((r: SwarmResult) => {
+        const st = r.latest?.status || r.status || '';
+        return ['completed', 'failed', 'error', 'interrupted', 'send_error'].includes(st) || (r.latest?.lastReply || '').length > 40;
+      });
+      if (watchSummary.current && done && !run.summary) {
+        watchSummary.current = false;
+        void coordinate();
+      }
     } catch (e: any) { setErr(e?.message || String(e)); }
   };
 
@@ -101,9 +111,11 @@ export function SwarmPanel() {
     finally { setAutoBusy(false); }
   };
 
+  const refreshRef = useRef(refreshStatus);
+  refreshRef.current = refreshStatus;
   useEffect(() => {
     if (!runId) return;
-    const t = setInterval(refreshStatus, 6000);
+    const t = setInterval(() => { void refreshRef.current(); }, 6000);
     return () => clearInterval(t);
   }, [runId]);
 
@@ -140,6 +152,28 @@ export function SwarmPanel() {
       setPlan(tasks.map((t: string, i: number) => ({ step: i + 1, agentId: suggested[i]?.id || '', agentName: suggested[i]?.name || 'Oto', role: suggested[i]?.role || '', task: t })));
       setInfo(`Mavi plan yakalandı: ${tasks.length} görev.`);
     } catch (e: any) { setErr(e?.message || String(e)); }
+  };
+
+  const rebuildPage = async () => {
+    const url = captureUrl.trim();
+    if (!url || busy) return;
+    setBusy(true); setErr(''); setInfo('Adres okunuyor, ajanlara dağıtılacak…');
+    setResults([]); setSummary(null); setConflicts([]); setLocks([]);
+    try {
+      const r = await fetch('/swarm/rebuild', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ url }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || 'Sayfa dağıtılamadı');
+      if (j.blueprint) setBlueprint(String(j.blueprint));
+      setGoal(String(j.goal || `Bu adresi yeniden yap: ${url}`));
+      setPlan(Array.isArray(j.plan) ? j.plan : []);
+      setResults(Array.isArray(j.results) ? j.results : []);
+      setLocks(Array.isArray(j.locks) ? j.locks : []);
+      setConflicts(Array.isArray(j.conflicts) ? j.conflicts : []);
+      setRunId(String(j.runId || ''));
+      watchSummary.current = true;
+      setInfo('Adres ajanlara gitti. Hepsi bitince tek özet istenecek.');
+    } catch (e: any) { setErr(e?.message || String(e)); }
+    finally { setBusy(false); }
   };
 
   const onScreenshot = async (file?: File) => {
@@ -181,6 +215,7 @@ export function SwarmPanel() {
         <input value={captureUrl} onChange={(e) => setCaptureUrl(e.target.value)} placeholder="Mavi plan URL'si (http/https)"
           className="min-w-0 flex-1 rounded-lg border border-line bg-black/30 px-3 py-1.5 text-[12px] outline-none placeholder:text-muted/70 focus:border-accent/60" />
         <Btn onClick={captureBlueprint} disabled={!captureUrl.trim()}>URL yakala</Btn>
+        <Btn variant="primary" onClick={rebuildPage} disabled={!captureUrl.trim() || busy}>Bu adresi yeniden yap</Btn>
         <label className="cursor-pointer rounded-md border border-line bg-white/5 px-2 py-1.5 text-[11px] text-muted hover:bg-white/10">
           Ekran görüntüsü
           <input type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => { void onScreenshot(e.target.files?.[0]); e.target.value = ''; }} />

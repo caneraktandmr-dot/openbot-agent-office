@@ -30,9 +30,17 @@ interface HookEvent {
   async?: boolean;
   /** 'codex' for events from the Codex CLI hook; Claude Code events have none. */
   source?: string;
+  /** Meeting: office seat ids called into the room. The director is not one of them. */
+  ids?: string[];
+  holdMs?: number;
 }
 
 const SPAWN = new Set(['Task', 'Agent']);
+function placeFor(status: string, text: string): Agent['place'] {
+  if (status !== 'work' && status !== 'wait' && status !== 'error' && /kahve|coffee|mola/.test(text.toLowerCase())) return 'coffee';
+  return 'desk';
+}
+const waitInLounge = (id: string) => Math.abs([...id].reduce((n, c) => n + c.charCodeAt(0), 0)) % 2 === 0;
 const short = (s: unknown, n: number) => { const t = String(s ?? '').replace(/\s+/g, ' ').trim(); return t.length > n ? t.slice(0, n - 1) + '…' : t; };
 const base = (p: unknown) => String(p ?? '').split('/').pop();
 function describe(tool = '', input: Record<string, unknown> = {}) {
@@ -154,6 +162,54 @@ export class PluginAdapter implements AgentDataAdapter {
     return t ? `I'm ${a.name}. I'm working on "${t.title}" right now. My orders come from Claude Code or Codex in your terminal.` : `I'm ${a.name}. I'm free right now: Claude Code or Codex in your terminal hands out the work.`;
   }
 
+  private meeting: { seats: Map<AgentId, number>; until: number; token: object } | null = null;
+
+  private beginMeeting(ids: string[], holdMs: number) {
+    const seats = new Map<AgentId, number>();
+    for (const raw of ids) {
+      const id = seatFor(raw);
+      if (!PROFILES[id] || id === 'manager' || seats.has(id) || seats.size >= 5) continue;
+      seats.set(id, seats.size);
+    }
+    if (!seats.size) return;
+    const hold = Math.min(60000, Math.max(8000, holdMs || 50000));
+    const token = {};
+    this.meeting = { seats, until: now() + hold, token };
+    const names = [...seats.keys()].map((id) => PROFILES[id]?.name || id).join(', ');
+    this.log('manager', 'task', `Toplantı: ${names}. Direktör masadan paylaştırıyor.`);
+    this.patch('manager', { status: 'working', place: 'desk' });
+    this.applyMeeting();
+    after(hold, () => {
+      if (this.meeting?.token !== token) return;
+      const called = [...seats.keys()];
+      this.meeting = null;
+      for (const id of called) this.patch(id, { place: 'desk', status: 'working' });
+      const state = this.ctx.getState();
+      for (const id of Object.keys(state.agents)) {
+        const agent = state.agents[id];
+        if (!agent || agent.vacant || id === 'manager' || called.includes(id as AgentId)) continue;
+        if (agent.place === 'lounge') this.patch(id as AgentId, { place: 'desk', status: 'idle' });
+      }
+      this.patch('manager', { place: 'desk', status: 'working' });
+      this.log('manager', 'status', 'Toplantı bitti. Çağrılanlar masalarına döndü.');
+    });
+  }
+
+  private applyMeeting() {
+    const meet = this.meeting;
+    if (!meet || now() >= meet.until) return;
+    const state = this.ctx.getState();
+    this.patch('manager', { place: 'desk', status: 'working' });
+    for (const id of Object.keys(state.agents)) {
+      const agent = state.agents[id];
+      if (!agent || agent.vacant || id === 'manager') continue;
+      const seat = meet.seats.get(id as AgentId);
+      if (seat !== undefined) this.patch(id as AgentId, { place: 'meeting', seat, status: 'thinking' });
+      else if (agent.status === 'working') this.patch(id as AgentId, { place: 'desk' });
+      else if (agent.status !== 'error') this.patch(id as AgentId, { place: waitInLounge(id) ? 'lounge' : 'desk', status: 'idle' });
+    }
+  }
+
   private presence(list: HookEvent['presence']) {
     if (!Array.isArray(list)) return;
     for (const p of list) {
@@ -177,7 +233,8 @@ export class PluginAdapter implements AgentDataAdapter {
       }
       const patch: Partial<Agent> = {
         status: failed ? 'error' : working ? 'working' : 'idle',
-        place: 'desk',
+        place: placeFor(failed ? 'error' : String(p.status || ''), `${p.task || ''} ${failed ? '' : reply}`),
+        seat: Math.abs([...id].reduce((n, c) => n + c.charCodeAt(0), 0)),
         currentTaskId: title ? taskId : null,
         vacant: false,
         arrived: true,
@@ -185,6 +242,24 @@ export class PluginAdapter implements AgentDataAdapter {
         dbIndex: p.dbIndex,
       };
       if (p.name && (id !== 'manager' || p.id === 'director')) patch.name = p.name;
+      if (this.meeting && now() < this.meeting.until) {
+        if (id === 'manager') {
+          patch.place = 'desk';
+          patch.status = 'working';
+        } else if (!failed) {
+          const seat = this.meeting.seats.get(id);
+          if (seat !== undefined) {
+            patch.place = 'meeting';
+            patch.seat = seat;
+            patch.status = 'thinking';
+          } else if (patch.status === 'working') {
+            patch.place = 'desk';
+          } else {
+            patch.place = waitInLounge(id) ? 'lounge' : 'desk';
+            patch.status = 'idle';
+          }
+        }
+      }
       this.live.set(id, String(p.status || 'rest'));
       this.patch(id, patch);
       if (reply && this.replies.get(id) !== reply) {
@@ -280,6 +355,9 @@ export class PluginAdapter implements AgentDataAdapter {
         return;
       case 'Presence':
         this.presence(ev.people);
+        return;
+      case 'Meeting':
+        this.beginMeeting(ev.ids || [], ev.holdMs || 20000);
         return;
       case 'SessionStart':
         this.mark('manager', src);
