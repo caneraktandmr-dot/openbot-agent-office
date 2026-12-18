@@ -51,7 +51,7 @@ export const ROOMS: Room[] = [
   { id: 'wc-women', name: 'Restroom', minX: -2.5, maxX: 0, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '01', walls: '02', style: 'blank' },
   { id: 'wc-men', name: 'Restroom', minX: 0, maxX: 2.5, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '01', walls: '02', style: 'blank' },
   { id: 'lounge', name: 'Lounge', minX: -10, maxX: 2.5, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Wood_01', palette: '01', walls: '01', style: 'baseboard' },
-  { id: 'cubicles', name: 'Workspace', minX: 2.5, maxX: 20, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Carpet_01', palette: '02', walls: '03', style: 'baseboard' },
+  { id: 'cubicles', name: 'Workspace', minX: 2.5, maxX: 20, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'blank' },
 ];
 export const room = (id: string) => ROOMS.find((r) => r.id === id)!;
 export const roomAt = (x: number, z: number) => ROOMS.find((r) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ);

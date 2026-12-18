@@ -162,8 +162,11 @@ export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: n
   const clutter = CLUTTER_SPOTS.map((spot, i) => ({ name: CLUTTER[((seed - 2) * CLUTTER_SPOTS.length + i) % CLUTTER.length], spot, r: rnd(seed * 23 + i) * 6.28 }));
   return (
     <group position={[x, 0, z]}>
-      <Cubicle x={0} z={0} seed={seed} />
-      <Prop name="Desk_04" scale={[0.93, 1, 1]} />
+      {/* Photo proportions: 1.6 m desk, 0.75 m top, screen just above the top, chair back near 1.1 m. */}
+      <Extra file="g3d_office-desk" scale={[1, 1, 0.78]} />
+      <Extra file="g3d_office-divider" position={[0, 0, -0.48]} scale={[1.05, 0.86, 0.18]} />
+      <Extra file="g3d_drawer-unit" position={[0.42, 0, 0.05]} scale={[1.15, 1.2, 0.72]} />
+      <Extra file="g3d_conference-chair" position={[0.02, 0, 0.68]} rot={Math.PI} scale={[1.15, 1.9, 1.15]} />
       <Prop name={monitors[seed % monitors.length]} position={[0.1, DESK_TOP, -0.22]} screen={screens[seed % screens.length]} />
       <group position={[0.1, DESK_TOP + 0.30, -0.22 + 0.095]}>
         <MonitorScreen id={(['developer', 'designer', 'research', 'qa', 'manager'] as const)[seed % 5]} w={0.56} h={0.32} />
