@@ -515,27 +515,15 @@ function MeetingRoom() {
   return (
     <group>
       <group onClick={click(() => openModal('meeting'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
-        <Prop name="Table_Conference_01" position={[t.x, 0, t.z]} />
+        <Extra file="g3d_meeting-table" position={[t.x, 0, t.z]} rot={Math.PI / 2} />
       </group>
-      {[...MEETING_SEATS, ...GUEST_SEATS].map((s, i) => <Prop key={i} name="Chair_06" position={[s.x, 0, s.z]} rot={s.rot} />)}
-      <Prop name="Phone_Conference_01" position={[t.x, 0.76, t.z]} />
-      <Prop name="Laptop_01" position={[t.x - 1.2, 0.76, t.z - 0.5]} />
-      <Prop name="Laptop_02" position={[t.x + 0.15, 0.76, t.z + 0.55]} rot={Math.PI} />
-      <Prop name="Cup_Coffee_Disposable_Closed_01" position={[t.x + 0.6, 0.76, t.z + 0.5]} />
-      <Prop name="Cup_Red_01" position={[t.x - 0.6, 0.76, t.z - 0.45]} />
-      <Prop name="Papers_02" position={[t.x + 1.0, 0.76, t.z - 0.3]} scale={0.4} />
-      <Prop name="Clipboard_01" position={[t.x - 1.2, 0.76, t.z + 0.4]} rot={0.4} />
-      <Prop name="Coffee_Tray_01_Full" position={[t.x + 1.5, 0.76, t.z + 0.1]} />
-      <Extra file="coffee_mug" position={[t.x + 0.3, 0.76, t.z + 0.1]} rot={1.2} />
-      <Extra file="tablet" position={[t.x - 0.15, 0.76, t.z - 0.62]} rot={0.25} />
-      <Extra file="smartphone" position={[t.x + 0.95, 0.76, t.z + 0.45]} rot={-0.6} />
-      <Extra file="projector" position={[-11.2, 0.75, -9.6]} rot={0.3} />
+      {[...MEETING_SEATS, ...GUEST_SEATS].map((s, i) => (
+        <Extra key={i} file="g3d_conference-chair" position={[s.x, 0, s.z]} rot={s.rot} scale={[1.05, 1.85, 1.05]} />
+      ))}
+      <Extra file="tablet" position={[t.x - 0.2, 0.76, t.z - 0.15]} rot={0.25} />
+      <Extra file="coffee_mug" position={[t.x + 0.4, 0.76, t.z + 0.2]} rot={1.2} />
       <MeetingScreen />
       <Prop name="Whiteboard_02" position={[-11.0, 0, -13.2]} rot={-Math.PI / 2} />
-      <Prop name="Presentation_Chart_01" position={[-10.8, 0, -6.3]} rot={-0.8} />
-
-
-      <Prop name="Rug_01" position={[t.x, 0.005, t.z]} rot={Math.PI / 2} scale={[1.3, 1, 1.6]} palette="04" />
     </group>
   );
 }
