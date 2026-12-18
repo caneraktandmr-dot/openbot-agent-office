@@ -1,6 +1,6 @@
 ﻿import { Suspense, useMemo } from 'react';
 import { ROOMS, WALL_RUNS, PIECE, piecePlacement, roomAt } from '../world/layout';
-import { Extra, Prop } from './assets';
+import { Prop } from './assets';
 
 const H = Math.PI / 2;
 const W = 2.5;
@@ -52,40 +52,6 @@ function Walls() {
   return <>{items.map((it) => <Prop key={it.key} name={it.name} position={it.position} rot={it.rot} palette={it.palette} />)}</>;
 }
 
-function Partitions() {
-  // Freestanding dividers that break open areas into clear sections.
-  // g3d_office-divider is used when the extras pack is installed; Synty low walls act as fallback markers.
-  const dividers: { key: string; file: string; x: number; z: number; rot?: number; scale?: number }[] = [
-    // Reception: split entrance/waiting from desk area
-    { key: 'rec-1', file: 'g3d_office-divider', x: -15.0, z: 8.5, rot: 0, scale: 1 },
-    { key: 'rec-2', file: 'g3d_office-divider', x: -13.2, z: 8.5, rot: 0, scale: 1 },
-    // Lounge: split seating nook from open/game side
-    { key: 'lng-1', file: 'g3d_office-divider', x: -6.0, z: 3.5, rot: H, scale: 1 },
-    { key: 'lng-2', file: 'g3d_office-divider', x: -6.0, z: 5.3, rot: H, scale: 1 },
-    { key: 'lng-3', file: 'g3d_office-divider', x: -2.0, z: 9.5, rot: 0, scale: 1 },
-    // Workspace: pod separators between desk rows
-    { key: 'ws-1', file: 'g3d_office-divider', x: 6.5, z: 4.0, rot: 0, scale: 1 },
-    { key: 'ws-2', file: 'g3d_office-divider', x: 10.5, z: 4.0, rot: 0, scale: 1 },
-    { key: 'ws-3', file: 'g3d_office-divider', x: 14.5, z: 4.0, rot: 0, scale: 1 },
-    { key: 'ws-4', file: 'g3d_office-divider', x: 6.5, z: 8.6, rot: 0, scale: 1 },
-    { key: 'ws-5', file: 'g3d_office-divider', x: 10.5, z: 8.6, rot: 0, scale: 1 },
-    { key: 'ws-6', file: 'g3d_office-divider', x: 14.5, z: 8.6, rot: 0, scale: 1 },
-    // Cyber security: separate monitor row from entry
-    { key: 'sec-1', file: 'g3d_office-divider', x: 23.0, z: -7.2, rot: 0, scale: 1 },
-    { key: 'sec-2', file: 'g3d_office-divider', x: 25.8, z: -7.2, rot: 0, scale: 1 },
-  ];
-  return (
-    <group>
-      {dividers.map((d) => <Extra key={d.key} file={d.file} position={[d.x, 0, d.z]} rot={d.rot ?? 0} scale={d.scale ?? 1} />)}
-      {/* Synty low partitions as always-visible section markers (fallback / extra structure) */}
-      <Prop name="B:Wall_Trim_01" position={[-15.0, 0, 5.2]} rot={0} palette="04" />
-      <Prop name="B:Wall_Trim_01" position={[-12.5, 0, 5.2]} rot={0} palette="04" />
-      <Prop name="B:Wall_Trim_01" position={[2.6, 0, 6.2]} rot={H} palette="04" />
-      <Prop name="B:Wall_Trim_01" position={[2.6, 0, 8.7]} rot={H} palette="04" />
-    </group>
-  );
-}
-
 function Outside() {
   return (
     <group>
@@ -108,7 +74,6 @@ export function Office() {
         <Outside />
         <Floors />
         <Walls />
-        <Partitions />
       </group>
     </Suspense>
   );

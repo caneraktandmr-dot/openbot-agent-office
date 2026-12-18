@@ -39,19 +39,19 @@ export type WallStyle = 'blank' | 'trim' | 'baseboard' | 'brick';
  */
 export interface Room { id: string; name: string; minX: number; maxX: number; minZ: number; maxZ: number; floor: string; palette: Pal; walls: Pal; style: WallStyle; }
 export const ROOMS: Room[] = [
-  { id: 'meeting', name: 'Meeting room', minX: -20, maxX: -10, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'manager', name: 'Manager office', minX: -10, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'studio', name: 'Studio', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'server', name: 'Server room', minX: 5, maxX: 10, minZ: -15, maxZ: -5, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
-  { id: 'game', name: 'Game room', minX: 10, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'security', name: 'Cyber Security', minX: 20, maxX: 30, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'corridor', name: 'Corridor', minX: -20, maxX: 30, minZ: -5, maxZ: -2.5, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
-  { id: 'kitchen', name: 'Kitchen', minX: -20, maxX: -10, minZ: -2.5, maxZ: 5, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
-  { id: 'reception', name: 'Reception', minX: -20, maxX: -10, minZ: 5, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
-  { id: 'wc-women', name: 'Restroom', minX: -2.5, maxX: 0, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
-  { id: 'wc-men', name: 'Restroom', minX: 0, maxX: 2.5, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
+  { id: 'meeting', name: 'Toplantı Odası', minX: -20, maxX: -10, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '03', walls: '04', style: 'baseboard' },
+  { id: 'manager', name: 'Yönetici Odası', minX: -10, maxX: -2.5, minZ: -15, maxZ: -5, floor: 'B:Floor_Wood_01', palette: '02', walls: '04', style: 'baseboard' },
+  { id: 'studio', name: 'Stüdyo', minX: -2.5, maxX: 5, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '01', walls: '04', style: 'baseboard' },
+  { id: 'server', name: 'Sunucu Odası', minX: 5, maxX: 10, minZ: -15, maxZ: -5, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
+  { id: 'game', name: 'Oyun Odası', minX: 10, maxX: 20, minZ: -15, maxZ: -5, floor: 'B:Floor_Carpet_01', palette: '04', walls: '04', style: 'baseboard' },
+  { id: 'security', name: 'Güvenlik Odası', minX: 20, maxX: 30, minZ: -15, maxZ: -5, floor: 'B:Floor_Tiles_01', palette: '03', walls: '04', style: 'baseboard' },
+  { id: 'corridor', name: 'Koridor', minX: -20, maxX: 30, minZ: -5, maxZ: -2.5, floor: 'B:Floor_Tiles_01', palette: '01', walls: '04', style: 'baseboard' },
+  { id: 'kitchen', name: 'Mutfak', minX: -20, maxX: -10, minZ: -2.5, maxZ: 5, floor: 'B:Floor_Tiles_01', palette: '02', walls: '04', style: 'baseboard' },
+  { id: 'reception', name: 'Giriş', minX: -20, maxX: -10, minZ: 5, maxZ: 15, floor: 'B:Floor_Wood_01', palette: '01', walls: '04', style: 'baseboard' },
+  { id: 'wc-women', name: 'Tuvalet', minX: -2.5, maxX: 0, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
+  { id: 'wc-men', name: 'Tuvalet', minX: 0, maxX: 2.5, minZ: 10, maxZ: 15, floor: 'B:Floor_Tiles_01', palette: '04', walls: '04', style: 'baseboard' },
   { id: 'lounge', name: 'Lounge', minX: -10, maxX: 2.5, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
-  { id: 'cubicles', name: 'Workspace', minX: 2.5, maxX: 20, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Carpet_01', palette: '02', walls: '04', style: 'baseboard' },
+  { id: 'cubicles', name: 'Çalışma Odası', minX: 2.5, maxX: 20, minZ: -2.5, maxZ: 15, floor: 'B:Floor_Carpet_01', palette: '01', walls: '04', style: 'baseboard' },
 ];
 export const room = (id: string) => ROOMS.find((r) => r.id === id)!;
 export const roomAt = (x: number, z: number) => ROOMS.find((r) => x > r.minX && x < r.maxX && z > r.minZ && z < r.maxZ);
