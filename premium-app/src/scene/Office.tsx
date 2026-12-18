@@ -144,10 +144,18 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
       <mesh position={[-0.15, 1.14, -0.175]}><planeGeometry args={[0.66,0.36]} /><meshStandardMaterial color="#8bc7ea" emissive="#5aa8d4" emissiveIntensity={0.45} roughness={0.15} /></mesh>
       <mesh position={[-0.15, 0.9, -0.2]} castShadow><boxGeometry args={[0.07,0.22,0.07]} /><meshStandardMaterial color="#2a2a2a" metalness={0.3} roughness={0.4} /></mesh>
       <mesh position={[-0.15, 0.8, -0.16]} castShadow><boxGeometry args={[0.28,0.025,0.16]} /><meshStandardMaterial color="#2a2a2a" metalness={0.3} roughness={0.4} /></mesh>
+      {/* second monitor */}
+      <mesh position={[0.55, 1.12, -0.22]} rotation={[0,-0.25,0]} castShadow><boxGeometry args={[0.6,0.36,0.04]} /><meshStandardMaterial color="#141414" roughness={0.25} metalness={0.4} /></mesh>
+      <mesh position={[0.55, 1.12, -0.198]} rotation={[0,-0.25,0]}><planeGeometry args={[0.54,0.3]} /><meshStandardMaterial color="#9fd0e8" emissive="#6ab0d8" emissiveIntensity={0.35} roughness={0.15} /></mesh>
+      <mesh position={[0.55, 0.9, -0.22]} castShadow><boxGeometry args={[0.06,0.2,0.06]} /><meshStandardMaterial color="#2a2a2a" metalness={0.3} roughness={0.4} /></mesh>
+      {/* pc tower */}
+      <mesh position={[-0.72, 0.28, -0.05]} castShadow receiveShadow><boxGeometry args={[0.22,0.5,0.48]} /><meshStandardMaterial color="#2b2d30" roughness={0.45} metalness={0.35} /></mesh>
+      <mesh position={[-0.72, 0.36, 0.195]}><planeGeometry args={[0.12,0.22]} /><meshStandardMaterial color="#1a1a1a" emissive="#4aa3ff" emissiveIntensity={0.15} /></mesh>
       <mesh position={[-0.18, 0.805, 0.1]} castShadow><boxGeometry args={[0.46,0.025,0.15]} /><meshStandardMaterial color="#2d2d2d" roughness={0.75} /></mesh>
       <mesh position={[0.18, 0.805, 0.12]} castShadow><boxGeometry args={[0.065,0.03,0.1]} /><meshStandardMaterial color="#2d2d2d" roughness={0.75} /></mesh>
-      <Extra file="coffee_mug" position={[0.55, 0.79, -0.15]} scale={1.2} />
-      <Extra file="pen_cup" position={[-0.72, 0.79, -0.22]} scale={1.1} />
+      <Extra file="coffee_mug" position={[0.35, 0.79, -0.28]} scale={1.1} />
+      <Extra file="pen_cup" position={[-0.45, 0.79, -0.28]} scale={1.1} />
+      <Extra file="paper_stack" position={[0.72, 0.79, 0.1]} scale={1.0} />
       <group position={[0, 0, 0.95]} rotation={[0, Math.PI, 0]}>
         <mesh position={[0, 0.48, 0]} castShadow><boxGeometry args={[0.52,0.08,0.5]} /><meshStandardMaterial color="#1e1f21" roughness={0.78} metalness={0.06} /></mesh>
         <mesh position={[0, 0.88, -0.22]} castShadow><boxGeometry args={[0.48,0.72,0.08]} /><meshStandardMaterial color="#2f3133" roughness={0.82} metalness={0.08} /></mesh>
@@ -241,6 +249,9 @@ function SecurityRoom() {
       <mesh position={[17.1, 1.16, -4.325]}><planeGeometry args={[0.66,0.36]} /><meshStandardMaterial color="#8ec7ea" emissive="#5aa8d4" emissiveIntensity={0.35} /></mesh>
       <Extra file="office_chair" position={[16.7, 0, -3.2]} rot={Math.PI} scale={1.1} />
       <Extra file="trash_bin" position={[14.1, 0, -3.2]} scale={1.0} />
+      <mesh position={[16.5, 2.0, -8.85]} castShadow><boxGeometry args={[3.2,1.2,0.08]} /><meshStandardMaterial color="#1a1a1a" roughness={0.3} metalness={0.3} /></mesh>
+      <mesh position={[16.5, 2.0, -8.8]}><planeGeometry args={[3.0,1.0]} /><meshStandardMaterial color="#1f5f4a" emissive="#2f8f6a" emissiveIntensity={0.35} /></mesh>
+      <Extra file="wall_clock" position={[13.2, 2.2, -8.8]} scale={1.2} />
     </group>
   );
 }
@@ -256,6 +267,10 @@ function LoungeRoom() {
       <Extra file="g3d_monstera-plant" position={[19.8, 0, 7.8]} scale={1.3} />
       <Extra file="g3d_monstera-plant" position={[19.8, 0, 3.8]} scale={1.2} />
       <Extra file="coffee_mug" position={[16.6, 0.45, 5.6]} scale={1.3} />
+      <mesh position={[18.8, 1.4, 5.8]} castShadow><boxGeometry args={[0.08,1.2,1.8]} /><meshStandardMaterial color="#2a2a2a" roughness={0.5} /></mesh>
+      <mesh position={[18.75, 1.45, 5.8]}><planeGeometry args={[0.01,0.9,]} /><meshStandardMaterial color="#111" /></mesh>
+      <mesh position={[18.74, 1.45, 5.8]} rotation={[0,-H,0]}><planeGeometry args={[1.5,0.85]} /><meshStandardMaterial color="#6fa7c8" emissive="#4f8fb3" emissiveIntensity={0.25} /></mesh>
+      <Extra file="paper_stack" position={[16.9, 0.45, 5.3]} scale={1.0} />
     </group>
   );
 }
