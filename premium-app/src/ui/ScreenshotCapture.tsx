@@ -8,8 +8,14 @@
     link.click();
   };
   return (
-    <button onClick={capture} className="px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-sm">
-      Screenshot
+    <button
+      type="button"
+      onClick={capture}
+      title="Ekran görüntüsü al"
+      aria-label="Ekran görüntüsü al"
+      className="panel flex h-[38px] w-[38px] items-center justify-center text-[15px] hover:bg-white/8"
+    >
+      📷
     </button>
   );
 }

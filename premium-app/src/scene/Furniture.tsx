@@ -30,6 +30,8 @@ function MonitorScreen({ id, w, h }: { id: AgentId; w: number; h: number }) {
     acc.current = 0;
     const s = useOffice.getState();
     const agent = s.agents[id];
+    // A monitor can outlive its seat for a frame when the source switches between live and demo.
+    if (!agent) return;
     drawScreen(canvas.getContext('2d')!, canvas.width, canvas.height, {
       agent, task: agent.currentTaskId ? s.tasks[agent.currentTaskId] : undefined, tasks: Object.values(s.tasks), t: clockT.current,
       selected: s.selectedId === id,

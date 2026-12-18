@@ -130,7 +130,6 @@ test('hook --codex posts to the office and prints nothing', async (t) => {
   fs.writeFileSync(path.join(project, '.agent-office.json'), JSON.stringify({ docker: false }));
   const env = { ...process.env, TMPDIR: tmp, TEMP: tmp, TMP: tmp, AGENT_OFFICE_PORT: String(PORT), AGENT_OFFICE_AUTOSTART: '0', AGENT_OFFICE_PROJECT: project };
   const server = spawn(process.execPath, [path.join(OFFICE, 'server.mjs')], { cwd: project, env, stdio: 'ignore' });
-  t.after(() => { server.kill(); fs.rmSync(tmp, { recursive: true, force: true }); });
 
   // wait for the server
   for (let i = 0; i < 50; i++) {
@@ -150,7 +149,13 @@ test('hook --codex posts to the office and prints nothing', async (t) => {
       }
     });
   });
-  t.after(() => req.destroy());
+  t.after(async () => {
+    try { req.destroy(); } catch {}
+    try { server.kill(); } catch {}
+    await Promise.race([new Promise((r) => server.once('exit', r)), new Promise((r) => setTimeout(r, 1500))]);
+    // Windows may keep the temp folder locked for a moment after the server exits.
+    try { fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 12, retryDelay: 100 }); } catch {}
+  });
   await new Promise((r) => setTimeout(r, 300));
 
   const prompt = await runHook(env, { ...common, hook_event_name: 'UserPromptSubmit', turn_id: 't', prompt: 'fix the tests' });

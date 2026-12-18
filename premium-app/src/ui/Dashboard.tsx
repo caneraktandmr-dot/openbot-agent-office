@@ -5,13 +5,10 @@ import { PROFILES } from '../core/agents';
 import { AgentBadge, Btn, Progress, Section, StatusPill, clock } from './common';
 import { StatsPanel } from './StatsPanel';
 import { TeamPanel } from './TeamPanel';
-import { ReplayPanel } from './ReplayPanel';
 import { WebhookPanel } from './WebhookPanel';
 import { CustomRolesPanel } from './CustomRolesPanel';
 import { PerformanceDashboard } from './PerformanceDashboard';
-import { TrainingMode } from './TrainingMode';
 import { AnalyticsExport } from './AnalyticsExport';
-import { SlackDiscordPanel } from './SlackDiscordPanel';
 import { TaskScheduler } from './TaskScheduler';
 import { KanbanBoard } from './KanbanBoard';
 import { TaskTemplates } from './TaskTemplates';
@@ -23,7 +20,6 @@ import { NotificationRules } from './NotificationRules';
 import { Minimap } from './Minimap';
 import { AgentEnergyLevel } from './AgentEnergyLevel';
 import { TaskReminders } from './TaskReminders';
-import { CharacterCreator } from './CharacterCreator';
 import { SwarmPanel } from './SwarmPanel';
 import { BridgeHealthPanel } from './BridgeHealthPanel';
 import { TaskFlowPanel } from './TaskFlowPanel';
@@ -289,11 +285,8 @@ export function Dashboard() {
               <div className="border-t border-line pt-3"><PerformanceDashboard /></div>
             </div>
           </Group>
-          <Group title="Karakter & Harita">
-            <div className="flex flex-col gap-3">
-              <CharacterCreator />
-              <div className="border-t border-line pt-3"><Minimap /></div>
-            </div>
+          <Group title="Ofis Haritası">
+            <Minimap />
           </Group>
         </>
       )}
@@ -315,12 +308,6 @@ export function Dashboard() {
             </div>
           </Group>
           <TaskHistoryPanel />
-          <Group title="Eğitim & Replay">
-            <div className="flex flex-col gap-3">
-              <TrainingMode />
-              <div className="border-t border-line pt-3"><ReplayPanel /></div>
-            </div>
-          </Group>
         </>
       )}
 
@@ -348,7 +335,6 @@ export function Dashboard() {
           <Group title="Entegrasyonlar">
             <div className="flex flex-col gap-3">
               <WebhookPanel />
-              <div className="border-t border-line pt-3"><SlackDiscordPanel /></div>
               <div className="border-t border-line pt-3"><CustomRolesPanel /></div>
             </div>
           </Group>

@@ -65,8 +65,9 @@ async function doctor(projectDir) {
   const info = (m) => console.log(`    ${m}`);
   console.log('Agent Office doctor\n');
 
-  const major = Number(process.versions.node.split('.')[0]);
-  (major >= 18 ? ok : bad)(`Node.js ${process.versions.node}${major >= 18 ? '' : ' — 18 or newer is required'}`);
+  const [major, minor] = process.versions.node.split('.').map(Number);
+  const nodeOk = major > 22 || (major === 22 && minor >= 5);
+  (nodeOk ? ok : bad)(`Node.js ${process.versions.node}${nodeOk ? '' : ' - 22.5 or newer is required (node:sqlite)'}`);
   console.log(`  • ${process.platform} · project ${projectDir}`);
   if (process.env.CLAUDE_CODE_REMOTE === 'true') {
     bad('This Claude Code session runs in the cloud. The office server runs there too, so a browser on your computer cannot reach it. Run `claude` on your own computer.');

@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Live OpenBot agents -> Agent Office events on 127.0.0.1.
-// Reads the local OpenBot database. Does not send messages or change agents.
+// Reads the local OpenBot database. Does not command or edit agents; the only write it can make is the
+// optional auto-retry message, and only after the user explicitly enables it from the office UI
+// (.bridge-control.json with autoRetry: true).
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -107,10 +109,14 @@ function readAgents() {
 
 function writeTeam(agents) {
   fs.mkdirSync(PROJECT, { recursive: true });
+  let prevTeam = {};
+  try { prevTeam = JSON.parse(fs.readFileSync(TEAM_FILE, 'utf8')) || {}; } catch { /* first run */ }
+  // Keep the user's own settings (severity rules, containers, logs, docker) and only refresh the OpenBot team.
   const body = {
+    ...prevTeam,
     team: agents.map((a) => ({ id: a.id, name: a.name, kind: a.kind, role: a.role, openbotId: a.openbotId, dbIndex: a._dbIndex ?? 0 })),
-    docker: false,
-    logs: [],
+    docker: prevTeam.docker ?? false,
+    logs: Array.isArray(prevTeam.logs) ? prevTeam.logs : [],
     source: 'openbot',
     multiProject: DBS.length > 1,
     dbCount: DBS.length,
@@ -188,7 +194,7 @@ async function tick() {
 
     // Auto-retry: if agent errored and hasn't exceeded max retries
     const MAX_RETRIES = maxRetries();
-    if (MAX_RETRIES > 0 && a.status === 'error' && m.retries < MAX_RETRIES) {
+    if (MAX_RETRIES > 0 && control.autoRetry === true && a.status === 'error' && m.retries < MAX_RETRIES) {
       if (!retryTimers.has(a.id)) {
         const timer = setTimeout(async () => {
           try {
@@ -260,7 +266,7 @@ async function tick() {
     lastPresence = presenceSig;
     events.push({ hook: 'Presence', people });
   }
-  if (events.length) await post(events);
+  if (events.length) await post(events.map((ev) => ({ ...ev, source: 'openbot' })));
   return agents.length;
 }
 

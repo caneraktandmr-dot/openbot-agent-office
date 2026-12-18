@@ -13,9 +13,6 @@ export function KeyboardShortcuts() {
         case 'escape':
           select(null);
           break;
-        case 'v':
-          setMode('overview');
-          break;
         case 'l':
           setMode('life');
           break;

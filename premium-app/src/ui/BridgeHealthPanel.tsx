@@ -23,7 +23,7 @@ export function BridgeHealthPanel() {
   const setRetry = async (v: number) => {
     setSaving(true);
     try {
-      const r = await fetch('/bridge/control', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ autoRetryMax: v }) });
+      const r = await fetch('/bridge/control', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ autoRetryMax: v, autoRetry: v > 0 }) });
       const j = await r.json();
       if (!r.ok) throw new Error(j.error || 'kaydedilemedi');
       setS((old) => ({ ...(old || {}), control: j.control }));

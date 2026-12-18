@@ -41,10 +41,10 @@ export const PROFILES: Record<string, AgentProfile> = {
 // Inside the Agent Office plugin seats stay empty until the team (from /agent-office:setup) fills them.
 const PLUGIN = (() => { try { return location.pathname.startsWith('/premium') || new URLSearchParams(location.search).has('replay'); } catch { return false; } })();
 
-export function initialAgents(): Record<AgentId, Agent> {
+export function initialAgents(demo = false): Record<AgentId, Agent> {
   const out = {} as Record<AgentId, Agent>;
   for (const p of Object.values(PROFILES)) {
-    out[p.id] = { ...p, status: 'idle', currentTaskId: null, place: 'desk', speaking: false, arrived: true, vacant: PLUGIN && p.id !== 'manager' };
+    out[p.id] = { ...p, status: 'idle', currentTaskId: null, place: 'desk', speaking: false, arrived: true, vacant: !demo && PLUGIN && p.id !== 'manager' };
   }
   return out;
 }

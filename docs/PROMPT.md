@@ -21,7 +21,7 @@ konteynerlarini, terminal buyruqlari va log fayllarni **brauzerdagi 3D ofisda** 
 
 ## 1. Cheklovlar (majburiy)
 
-- Plugin serveri va skriptlari **faqat Node.js standart kutubxonasi** (npm paket yo'q). Node 18+.
+- Plugin serveri va skriptlari **faqat Node.js standart kutubxonasi** (npm paket yo'q). Node 22.5+ (node:sqlite).
 - Hook skripti **≤1 soniya** ishlaydi va **doim exit 0** — ofis yopiq bo'lsa ham Claude sekinlashmaydi.
 - 3D UI oldindan build qilinadi va pluginga `plugin/ui` sifatida qo'shiladi (foydalanuvchi `npm install` qilmaydi).
 - Windows, macOS, Linux. Windows'da bola jarayonlar **`windowsHide: true`** (aks holda har 3 soniyada konsol oynasi chiqadi).

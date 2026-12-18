@@ -10,7 +10,7 @@ The 3D models are a paid asset pack, so they can't be in this repository. You bu
 
 | | What | Cost | Where |
 |---|---|---|---|
-| 1 | Claude Code + Node 18 or newer | — | [Claude Code](https://github.com/anthropics/claude-code), [nodejs.org](https://nodejs.org) |
+| 1 | Claude Code + Node 22.5 or newer | - | [Claude Code](https://github.com/anthropics/claude-code), [nodejs.org](https://nodejs.org) |
 | 2 | **Synty POLYGON Office** (the "Source Files" download) | paid, once | [syntystore.com](https://syntystore.com) → search "POLYGON Office" |
 | 3 | **Blender** 4.2 or newer | free | [blender.org/download](https://www.blender.org/download/) |
 | 4 | 11 **Mixamo** animations (optional, recommended) | free, Adobe account | [mixamo.com](https://www.mixamo.com) |

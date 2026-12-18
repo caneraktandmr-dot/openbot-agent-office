@@ -5,6 +5,7 @@ import { uid } from '../core/types';
 import { initialAgents } from '../core/agents';
 import { SimulationAdapter } from '../core/simulation/SimulationAdapter';
 import { PluginAdapter, replayUrl } from '../core/plugin/PluginAdapter';
+import { resetTeam } from '../core/plugin/team';
 import { playTone } from '../core/sound';
 
 /** Served by the Agent Office plugin (or replaying a recording): show its live Claude Code events by default. */
@@ -125,7 +126,11 @@ function speak(text: string, lang: Lang) {
 }
 
 export const useOffice = create<OfficeState>((set, get) => {
-  const blank = () => ({ agents: initialAgents(), tasks: {} as Record<string, Task>, projects: {} as Record<string, Project>, messages: [] as Message[], logs: [] as LogEntry[], activeProjectId: null as string | null });
+  const start: SourceKind = IN_PLUGIN ? 'claude-code' : 'demo';
+  // The reset payload must know whether we are in demo mode, otherwise the built-in team stays hidden
+  // behind the /premium vacant-seat logic.
+  let currentKind: SourceKind = start;
+  const blank = () => ({ agents: initialAgents(currentKind === 'demo'), tasks: {} as Record<string, Task>, projects: {} as Record<string, Project>, messages: [] as Message[], logs: [] as LogEntry[], activeProjectId: null as string | null });
 
   const ctx = {
     emit: (ev: OfficeEvent) => get().dispatch(ev),
@@ -142,7 +147,6 @@ export const useOffice = create<OfficeState>((set, get) => {
     return live;
   };
 
-  const start: SourceKind = IN_PLUGIN ? 'claude-code' : 'demo';
   const prefs = loadPrefs();
   const adapter = makeAdapter(start);
   queueMicrotask(() => adapter.connect(ctx));
@@ -249,6 +253,8 @@ export const useOffice = create<OfficeState>((set, get) => {
       const s = get();
       if (kind === s.source) return;
       s.adapter.disconnect();
+      if (kind === 'demo') resetTeam();
+      currentKind = kind;
       const next = makeAdapter(kind);
       set({ adapter: next, source: kind, liveStatus: kind === 'demo' ? null : 'connecting', lastSyncAt: null, chatWith: null });
       next.connect(ctx);

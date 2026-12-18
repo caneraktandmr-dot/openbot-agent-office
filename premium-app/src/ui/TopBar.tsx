@@ -1,14 +1,16 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
-import { useOffice, type CameraPreset } from '../store/useOffice';
-import { VRMode } from './VRMode';
+import { useOffice, type CameraPreset, type Theme } from '../store/useOffice';
+import { ScreenshotCapture } from './ScreenshotCapture';
+import { AudioAlerts } from './AudioAlerts';
 import { SHOTS } from '../scene/shots';
 
-/** Which tools feed the live office: Claude Code, Codex, or both (agents carry `source` once Codex is seen). */
-const liveTools = (agents: Record<string, { source?: 'claude' | 'codex' }>) => {
-  const seen = new Set(Object.values(agents).map((a) => a.source));
-  if (!seen.has('codex')) return 'CLAUDE CODE';
-  return seen.has('claude') ? 'CLAUDE CODE + CODEX' : 'CODEX';
+/** Which tools feed the live office: Claude Code, Codex, OpenBot, or a combination. */
+const liveTools = (agents: Record<string, { source?: 'claude' | 'codex' | 'openbot' }>) => {
+  const seen = new Set(Object.values(agents).map((a) => a.source).filter(Boolean));
+  const labels: Record<'claude' | 'codex' | 'openbot', string> = { claude: 'CLAUDE CODE', codex: 'CODEX', openbot: 'OPENBOT' };
+  const parts = (['claude', 'codex', 'openbot'] as const).filter((t) => seen.has(t)).map((t) => labels[t]);
+  return parts.length ? parts.join(' + ') : 'AJAN';
 };
 
 const PRESET_LABEL: Record<CameraPreset, string> = { overview: 'Genel bakış', workspace: 'Çalışma alanı', meeting: 'Toplantı odası', manager: 'Müdür odası', lounge: 'Dinlenme', kitchen: 'Mutfak', security: 'Siber güvenlik' };
@@ -67,7 +69,7 @@ function Settings() {
               <input type="checkbox" checked={s.voiceOn} onChange={(e) => s.setVoice(e.target.checked)} />
             </label>
             <div className="mt-2 mb-1 text-[11px] font-semibold uppercase tracking-wider text-muted">Tema</div>
-            <select value={s.theme} onChange={(e) => s.setTheme(e.target.value as any)} className="w-full rounded-lg border border-line bg-black/30 px-2 py-1.5 outline-none">
+            <select value={s.theme} onChange={(e) => s.setTheme(e.target.value as Theme)} className="w-full rounded-lg border border-line bg-black/30 px-2 py-1.5 outline-none">
               <option value="default">Varsayılan</option>
               <option value="modern">Modern</option>
               <option value="minimal">Minimal</option>
@@ -153,9 +155,10 @@ export function TopBar() {
         </div>
       )}
 
-      <div className="ml-auto flex items-center gap-2">
+      <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
         {s.mode === 'overview' && <Shots />}
-        <VRMode />
+        <ScreenshotCapture />
+        <AudioAlerts />
         <Settings />
       </div>
     </header>

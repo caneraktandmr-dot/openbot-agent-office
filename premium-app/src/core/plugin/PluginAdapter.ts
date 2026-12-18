@@ -92,16 +92,19 @@ export class PluginAdapter implements AgentDataAdapter {
   private calm = new Map<AgentId, object>();
   private replies = new Map<string, string>();
   private live = new Map<string, string>();
+  /** Set by disconnect(); a late /team or replay response from an old adapter must not touch the store. */
+  private disposed = false;
   onStatus?: (s: 'connecting' | 'open' | 'error') => void;
   onTeam?: () => void;
 
   connect(ctx: AdapterContext) {
     this.ctx = ctx;
+    this.disposed = false;
     ctx.emit({ type: 'reset' });
     this.onStatus?.('connecting');
     const replay = replayUrl();
     if (replay) { this.replay(replay); return; }
-    fetch('/team').then((r) => r.json()).then((j) => { if (Array.isArray(j.team)) this.team(j.team); }).catch(() => {});
+    fetch('/team').then((r) => r.json()).then((j) => { if (!this.disposed && Array.isArray(j.team)) this.team(j.team); }).catch(() => {});
     this.es = new EventSource('/events');
     this.es.onopen = () => this.onStatus?.('open');
     this.es.onerror = () => this.onStatus?.('error');
@@ -116,6 +119,7 @@ export class PluginAdapter implements AgentDataAdapter {
   private async replay(file: string) {
     try {
       const rec = await fetch(file).then((r) => r.json());
+      if (this.disposed) return;
       recordedAt = Date.parse(rec.recordedAt) || Date.now();
       this.onStatus?.('open');
       // real gaps can be milliseconds; stretch them so people have time to walk
@@ -130,6 +134,7 @@ export class PluginAdapter implements AgentDataAdapter {
   }
 
   disconnect() {
+    this.disposed = true;
     this.es?.close();
     this.es = null;
     this.timers.forEach(clearTimeout);
@@ -277,7 +282,11 @@ export class PluginAdapter implements AgentDataAdapter {
     this.ctx.emit({ type: 'roster' });
     for (const id of seats) {
       const p = PROFILES[id];
-      this.ctx.emit({ type: 'agent.patch', id, patch: { name: p.name, role: p.role, color: p.color, bio: p.bio, vacant: false, place: 'desk' } });
+      // The seeded team may come from the OpenBot bridge. Label those seats right away, even before
+      // the first hook event, so the top bar says OPENBOT instead of the generic fallback.
+      const src = OPENBOT.get(id) ? 'openbot' : undefined;
+      if (src) { this.crossSource = true; this.sources.set(id, src); }
+      this.ctx.emit({ type: 'agent.patch', id, patch: { name: p.name, role: p.role, color: p.color, bio: p.bio, vacant: false, place: 'desk', ...(src ? { source: src } : {}) } });
     }
     this.onTeam?.();
   }
@@ -327,25 +336,25 @@ export class PluginAdapter implements AgentDataAdapter {
     }
   }
 
-  // Which tool each seat last worked for. The CLAUDE / CODEX tag is sent only once Codex has been
-  // seen, so a Claude-only office looks exactly as before.
-  private sources = new Map<AgentId, 'claude' | 'codex'>();
-  private codexSeen = false;
-  private mark(id: AgentId, src: 'claude' | 'codex') {
+  // Which tool each seat last worked for. The CLAUDE / CODEX / OPENBOT tag is sent once a non-Claude
+  // source has been seen, so a Claude-only office looks exactly as before.
+  private sources = new Map<AgentId, 'claude' | 'codex' | 'openbot'>();
+  private crossSource = false;
+  private mark(id: AgentId, src: 'claude' | 'codex' | 'openbot') {
     const changed = this.sources.get(id) !== src;
     this.sources.set(id, src);
-    if (this.codexSeen && changed) this.patch(id, { source: src });
+    if (this.crossSource && changed) this.patch(id, { source: src });
   }
   private noteSource(ev: HookEvent) {
-    if (ev.source !== 'codex' || this.codexSeen) return;
-    this.codexSeen = true;
+    if (ev.source !== 'codex' && ev.source !== 'openbot') return;
+    this.crossSource = true;
     for (const [id, s] of this.sources) this.patch(id, { source: s });
   }
 
   private handle(ev: HookEvent) {
     const { emit } = this.ctx;
     const tool = ev.tool ?? '';
-    const src = ev.source === 'codex' ? 'codex' : 'claude';
+    const src = ev.source === 'codex' ? 'codex' : ev.source === 'openbot' ? 'openbot' : 'claude';
     this.noteSource(ev);
     switch (ev.hook) {
       case 'Snapshot':

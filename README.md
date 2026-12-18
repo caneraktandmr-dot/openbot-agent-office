@@ -9,7 +9,7 @@ Watch them work, see your containers fail, walk in and read their screens.
 
 ![Claude Code plugin](https://img.shields.io/badge/Claude_Code-plugin-e0a03a)
 ![Codex CLI plugin](https://img.shields.io/badge/Codex_CLI-plugin-10a37f)
-![Node 18+](https://img.shields.io/badge/node-18%2B-3b82c4)
+![Node 22.5+](https://img.shields.io/badge/node-22.5%2B-3b82c4)
 ![Windows · macOS · Linux](https://img.shields.io/badge/Windows%20·%20macOS%20·%20Linux-supported-2f9e64)
 ![License MIT](https://img.shields.io/badge/license-MIT-7c4dff)
 
@@ -18,6 +18,20 @@ Watch them work, see your containers fail, walk in and read their screens.
 <img src="docs/office.png" alt="Top view of the 3D office with Manager, Flutter, Backend, QA, DevOps and ML rooms" width="100%">
 
 </div>
+
+## OpenBot fork additions (this repository)
+
+This fork (`caneraktandmr-dot/openbot-agent-office`) extends upstream Agent Office with:
+
+- **OpenBot live bridge** (`plugin/office/openbot-bridge.mjs`): reads the local OpenBot database and shows OpenBot agents live on the office floor. It never sends messages unless the user explicitly turns on auto-retry in the office UI.
+- **Swarm mode** (`premium-app/src/ui/SwarmPanel.tsx`): splits a goal into subtasks and distributes them to OpenBot agents; optional Jev selection works when `TYPESAFE_API_KEY` is set.
+- **Turkish premium interface** with a built-in demo team, OpenBot source badge and simplified panels.
+- **Free asset path** (`plugin/premium/free_models.mjs` + Quaternius/Kenney scripts) alongside the original paid Synty/Mixamo flow.
+- **Local-first API**: every HTTP endpoint is bound to loopback and rejects requests whose `Origin` or `Host` is not a loopback address; cross-origin wildcard CORS is gone. URL capture refuses private/loopback targets and caps response size/time.
+
+**Requirements:** Node.js **22.5 or newer** (`node:sqlite`). The original upstream parts still work with Claude Code and Codex CLI.
+
+**Run on Windows:** `powershell -ExecutionPolicy Bypass -File start-openbot-office.ps1` starts the server and the OpenBot bridge, then open `http://127.0.0.1:4777/premium/`. Run `powershell -ExecutionPolicy Bypass -File start-openbot-office.ps1` again only after an older Agent Office server has been stopped; the launcher reuses any healthy server on port 4777, so check `/health` (`project` must point to `agent-office-live`).
 
 ## What it does
 
@@ -42,7 +56,7 @@ Watch them work, see your containers fail, walk in and read their screens.
 
 ## Install
 
-You need [Claude Code](https://claude.com/claude-code) and **Node.js 18 or newer**. Nothing else — the server uses only Node's standard library and the 3D interface ships prebuilt.
+You need [Claude Code](https://claude.com/claude-code) (or OpenBot / Codex CLI) and **Node.js 22.5 or newer** (the server uses the built-in `node:sqlite`). Nothing else - the server uses only Node's standard library and the 3D interface ships prebuilt.
 
 Inside Claude Code:
 
@@ -316,7 +330,7 @@ To publish the documentation site, enable GitHub Pages: **Settings → Pages →
 
 Claude Code (va Codex CLI) uchun plugin: har bir sub-agentning 3D ofisda o‘z stoli va xonasi bor.
 
-- **O‘rnatish:** Claude Code ichida `/plugin install agent-office --marketplace GENERAL009/Agent-Office`. Faqat Node.js 18+ kerak.
+- **O'rnatish:** Claude Code ichida `/plugin install agent-office --marketplace GENERAL009/Agent-Office`. Node.js 22.5+ kerak (`node:sqlite` uchun).
 - **Ochish:** `/agent-office:office` — ofisni brauzerda o‘zi ochadi, panelda **Live** ni tanlang. Port band bo‘lsa, server o‘zi keyingi bo‘sh portni oladi.
 - **Ochilmasa:** `/agent-office:doctor` — sababini (port, manzil, server logi) aniqlab, nima qilishni aytadi.
 - **Jamoa:** `/agent-office:setup` — Claude loyihangizni o‘qib, har bir yo‘nalish uchun agent yaratadi, ofis har biriga xona quradi.

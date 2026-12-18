@@ -41,8 +41,15 @@ export function AudioAlerts() {
   }, [agents, enabled]);
 
   return (
-    <button onClick={() => setEnabled(!enabled)} className={`px-3 py-1.5 rounded-lg text-sm ${enabled ? 'bg-green-500/20 text-green-400' : 'bg-white/10 text-white/60'}`}>
-      {enabled ? '?? Sesli' : '?? Sessiz'}
+    <button
+      type="button"
+      onClick={() => setEnabled(!enabled)}
+      title={enabled ? 'Sesli uyarıları kapat' : 'Sesli uyarıları aç'}
+      aria-label={enabled ? 'Sesli uyarıları kapat' : 'Sesli uyarıları aç'}
+      aria-pressed={enabled}
+      className={`panel flex h-[38px] w-[38px] items-center justify-center text-[15px] hover:bg-white/8 ${enabled ? 'text-emerald-300' : 'text-muted'}`}
+    >
+      {enabled ? '🔔' : '🔕'}
     </button>
   );
 }

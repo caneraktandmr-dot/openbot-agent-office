@@ -11,12 +11,22 @@ jobs:
         run: node --test plugin/office/severity.test.mjs
       - name: Codex adapter tests
         run: node --test test/codex.test.mjs
+      - name: Server security tests
+        run: node --test test/server-security.test.mjs
       - run: npm ci
         working-directory: app
       - run: npm run build
         working-directory: app
       - name: Built UI is committed
         run: git diff --exit-code -- plugin/ui || (echo "Run 'cd app && npm run build' and commit plugin/ui" && exit 1)
+      - run: npm ci
+        working-directory: premium-app
+      - run: npm run typecheck
+        working-directory: premium-app
+      - run: npm run build
+        working-directory: premium-app
+      - name: Built premium UI is committed
+        run: git diff --exit-code -- plugin/ui-premium || (echo "Run 'cd premium-app && npm ci && npm run build' and commit plugin/ui-premium" && exit 1)
       - name: Server smoke test
         run: |
           node plugin/office/ctl.mjs start "$PWD"

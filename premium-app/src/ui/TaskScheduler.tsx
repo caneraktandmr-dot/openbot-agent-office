@@ -25,31 +25,32 @@ function saveScheduled(tasks: ScheduledTask[]) {
 }
 
 export function TaskScheduler() {
-  const s = useOffice();
+  const agentsMap = useOffice((s) => s.agents);
   const [tasks, setTasks] = useState<ScheduledTask[]>(loadScheduled);
   const [agentId, setAgentId] = useState('');
   const [title, setTitle] = useState('');
   const [interval, setIntervalMin] = useState(5);
 
-  const agents = Object.keys(s.agents).filter((id) => !s.agents[id].vacant);
+  const agents = Object.keys(agentsMap).filter((id) => !agentsMap[id].vacant);
 
-  // Run scheduled tasks
+  // Run scheduled tasks. Depend only on the schedule list, not on the whole store, otherwise every
+  // task/log tick would recreate the timers and the countdown would never finish.
   useEffect(() => {
     const timers: ReturnType<typeof setInterval>[] = [];
     for (const t of tasks) {
       if (!t.enabled) continue;
       const timer = setInterval(() => {
-        s.assignTask(t.agentId, `[Zamanlanmış] ${t.title}`);
+        useOffice.getState().assignTask(t.agentId, `[Zamanlanmış] ${t.title}`);
         setTasks((prev) => {
           const next = prev.map((x) => x.id === t.id ? { ...x, lastRun: Date.now() } : x);
           saveScheduled(next);
           return next;
         });
-      }, t.intervalMin * 60 * 1000);
+      }, Math.max(1, t.intervalMin) * 60 * 1000);
       timers.push(timer);
     }
     return () => timers.forEach(clearInterval);
-  }, [tasks, s]);
+  }, [tasks]);
 
   const addTask = () => {
     if (!agentId || !title.trim()) return;
@@ -82,7 +83,7 @@ export function TaskScheduler() {
               <button onClick={() => toggleTask(t.id)} className={`text-[11px] ${t.enabled ? 'text-emerald-300' : 'text-muted'}`}>
                 {t.enabled ? '▶' : '⏸'}
               </button>
-              <span className="font-semibold">{s.agents[t.agentId]?.name ?? t.agentId}</span>
+              <span className="font-semibold">{agentsMap[t.agentId]?.name ?? t.agentId}</span>
               <span className="truncate flex-1 text-muted">{t.title}</span>
               <span className="text-[10px] text-muted">{t.intervalMin}dk</span>
               <button onClick={() => removeTask(t.id)} className="text-red-300 text-[11px]">✕</button>
@@ -93,7 +94,7 @@ export function TaskScheduler() {
       <div className="flex flex-col gap-1.5 mt-1">
         <select value={agentId} onChange={(e) => setAgentId(e.target.value)} className="rounded-lg border border-line bg-black/30 px-2 py-1.5 text-[12px] outline-none">
           <option value="">Ajan seçin...</option>
-          {agents.map((a) => <option key={a} value={a}>{s.agents[a].name}</option>)}
+          {agents.map((a) => <option key={a} value={a}>{agentsMap[a].name}</option>)}
         </select>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Görev başlığı" className="rounded-lg border border-line bg-black/30 px-3 py-1.5 text-[12px] outline-none focus:border-accent/60" />
         <div className="flex items-center gap-2">

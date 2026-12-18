@@ -44,7 +44,7 @@ export interface Agent extends AgentProfile {
   /** Plugin mode: no role of the team sits here, so the seat is empty (not shown as an agent). */
   vacant?: boolean;
   /** Plugin mode: which tool drives this agent. Set only once a Codex event has been seen. */
-  source?: 'claude' | 'codex';
+  source?: 'claude' | 'codex' | 'openbot';
   /** Last observed activity timestamp (ms). */
   lastActivity?: number;
 }

@@ -10,6 +10,8 @@ import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import net from 'node:net';
+import dns from 'node:dns/promises';
 import { spawn, execSync } from 'node:child_process';
 import { DatabaseSync } from 'node:sqlite';
 import { HERE, UI_DIR, PREMIUM_UI_DIR, MODELS_DIR, premiumReady, loadConfig, resolveAgent, makeClassifier } from './common.mjs';
@@ -343,11 +345,26 @@ function hasPathConflict(run, agentName, taskText) {
 }
 
 async function fetchBlueprint(url) {
-  const u = new URL(url);
-  if (!/^https?:$/.test(u.protocol)) throw new Error('Sadece http/https URL desteklenir.');
-  const r = await fetch(u.toString(), { redirect: 'follow', headers: { 'user-agent': 'AgentOfficeBlueprint/1.0' } });
+  let u = await assertPublicUrl(url);
+  let r = null;
+  for (let hop = 0; hop < 4; hop++) {
+    r = await fetch(u.toString(), {
+      redirect: 'manual',
+      signal: AbortSignal.timeout(10000),
+      headers: { 'user-agent': 'AgentOfficeBlueprint/1.0' },
+    });
+    if ([301, 302, 303, 307, 308].includes(r.status)) {
+      const loc = r.headers.get('location');
+      if (!loc) throw new Error('Yönlendirme adresi yok.');
+      u = await assertPublicUrl(new URL(loc, u).toString());
+      continue;
+    }
+    break;
+  }
+  if (!r || [301, 302, 303, 307, 308].includes(r.status)) throw new Error('Çok fazla yönlendirme.');
+  if (!r.ok) throw new Error('Kaynak yanıtı: HTTP ' + r.status);
   const ct = (r.headers.get('content-type') || '').toLowerCase();
-  const buf = Buffer.from(await r.arrayBuffer());
+  const buf = await readCapped(r, 2_000_000);
   if (ct.includes('image/')) {
     const b64 = buf.toString('base64').slice(0, 120000); // cap
     return { kind: 'image', url: u.toString(), contentType: ct, bytes: buf.length, dataUrl: 'data:' + ct + ';base64,' + b64, text: '' };
@@ -560,11 +577,75 @@ const MIME = {
   '.png': 'image/png', '.json': 'application/json', '.ico': 'image/x-icon', '.woff2': 'font/woff2',
   '.jpg': 'image/jpeg', '.gltf': 'model/gltf+json', '.glb': 'model/gltf-binary', '.bin': 'application/octet-stream',
 };
-const CORS = {
-  'access-control-allow-origin': '*',
+// Only loopback origins (the office itself, Vite dev server, local tools) may call the API.
+// Requests without an Origin header (curl, hooks, the OpenBot bridge) are local non-browser clients.
+const BASE_CORS = {
   'access-control-allow-methods': 'GET, POST, OPTIONS',
   'access-control-allow-headers': 'content-type',
 };
+const LOOPBACK_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+function allowedOrigin(origin) {
+  if (!origin) return null;
+  try {
+    const u = new URL(origin);
+    if (u.protocol !== 'http:' && u.protocol !== 'https:') return null;
+    const h = u.hostname.toLowerCase();
+    if (!LOOPBACK_HOSTS.has(h) && !h.endsWith('.localhost')) return null;
+    return origin;
+  } catch { return null; }
+}
+function hostAllowed(req) {
+  const raw = String(req.headers.host || '').trim().toLowerCase();
+  if (!raw) return true;
+  const h = raw.startsWith('[') ? raw.slice(0, raw.indexOf(']') + 1) : raw.replace(/:\d+$/, '');
+  return LOOPBACK_HOSTS.has(h) || h.endsWith('.localhost');
+}
+function isPrivateIp(ip) {
+  if (net.isIPv4(ip)) {
+    const p = ip.split('.').map(Number);
+    return p[0] === 0 || p[0] === 10 || p[0] === 127 || p[0] >= 224 ||
+      (p[0] === 169 && p[1] === 254) || (p[0] === 172 && p[1] >= 16 && p[1] <= 31) ||
+      (p[0] === 192 && p[1] === 168) || (p[0] === 100 && p[1] >= 64 && p[1] <= 127);
+  }
+  if (net.isIPv6(ip)) {
+    const s = ip.toLowerCase();
+    return s === '::' || s === '::1' || s.startsWith('fc') || s.startsWith('fd') || s.startsWith('fe8') ||
+      s.startsWith('fe9') || s.startsWith('fea') || s.startsWith('feb') || s.startsWith('::ffff:');
+  }
+  return true;
+}
+async function assertPublicUrl(raw) {
+  let u;
+  try { u = new URL(String(raw)); } catch { throw new Error('Geçersiz URL.'); }
+  if (!/^https?:$/.test(u.protocol)) throw new Error('Sadece http/https URL desteklenir.');
+  const host = u.hostname.toLowerCase();
+  if (!host || host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.endsWith('.internal')) {
+    throw new Error('Yerel adreslere izin verilmez.');
+  }
+  const bare = host.replace(/^\[|\]$/g, '');
+  if (net.isIP(bare)) {
+    if (isPrivateIp(bare)) throw new Error('Özel ağ adreslerine izin verilmez.');
+  } else {
+    let addrs;
+    try { addrs = await dns.lookup(host, { all: true, verbatim: true }); } catch { throw new Error('Adres çözümlenemedi.'); }
+    if (!addrs.length || addrs.some((a) => isPrivateIp(a.address))) throw new Error('Özel ağ adreslerine izin verilmez.');
+  }
+  return u;
+}
+async function readCapped(resp, maxBytes) {
+  const chunks = []; let size = 0;
+  if (!resp.body) return Buffer.alloc(0);
+  for await (const chunk of resp.body) {
+    const b = Buffer.from(chunk); size += b.length;
+    if (size > maxBytes) { try { await resp.body.cancel(); } catch {} throw new Error('Kaynak yanıtı çok büyük.'); }
+    chunks.push(b);
+  }
+  return Buffer.concat(chunks, size);
+}
+function within(root, file) {
+  const rel = path.relative(path.resolve(root), path.resolve(file));
+  return rel === '' || (!rel.startsWith('..') && !path.isAbsolute(rel));
+}
 
 function sendFile(res, file, headOnly = false) {
   res.writeHead(200, { 'content-type': MIME[path.extname(file)] || 'application/octet-stream' });
@@ -589,7 +670,9 @@ function modelFile(urlPath) {
 
 function serveStatic(req, res) {
   const headOnly = req.method === 'HEAD';
-  const url = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  let url;
+  try { url = decodeURIComponent(new URL(req.url, 'http://x').pathname); }
+  catch { res.writeHead(400, { 'content-type': 'text/plain; charset=utf-8' }).end('Bad request'); return; }
   // the user's own converted models (premium); a missing file is a plain 404
   if (url.startsWith('/models/')) {
     const file = modelFile(url);
@@ -603,14 +686,16 @@ function serveStatic(req, res) {
         .end('The premium office is not built yet. In Claude Code run: /agent-office:premium <folder of your Synty POLYGON Office pack>');
       return;
     }
-    let file = path.normalize(path.join(PREMIUM_UI_DIR, url.slice('/premium'.length) || '/'));
-    if (!file.startsWith(PREMIUM_UI_DIR)) { res.writeHead(403).end(); return; }
+    const raw = path.normalize(path.join(PREMIUM_UI_DIR, url.slice('/premium'.length) || '/'));
+    if (!within(PREMIUM_UI_DIR, raw)) { res.writeHead(403).end(); return; }
+    let file = raw;
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(PREMIUM_UI_DIR, 'index.html');
     sendFile(res, file, headOnly);
     return;
   }
-  let file = path.normalize(path.join(UI_DIR, url === '/' ? 'index.html' : url));
-  if (!file.startsWith(UI_DIR)) { res.writeHead(403).end(); return; }
+  const raw = path.normalize(path.join(UI_DIR, url === '/' ? 'index.html' : url));
+  if (!within(UI_DIR, raw)) { res.writeHead(403).end(); return; }
+  let file = raw;
   if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(UI_DIR, 'index.html');
   if (!fs.existsSync(file)) {
     res.writeHead(500, { 'content-type': 'text/plain; charset=utf-8' })
@@ -621,7 +706,7 @@ function serveStatic(req, res) {
 }
 
 async function sendOpenBot(body, res) {
-  const fail = (code, error) => res.writeHead(code, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error }));
+  const fail = (code, error) => res.writeHead(code, { ...BASE_CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error }));
   try {
     const parsed = JSON.parse(body || '{}');
     const id = String(parsed.id || '').trim();
@@ -629,14 +714,30 @@ async function sendOpenBot(body, res) {
     if (!id || !text) { fail(400, 'id ve metin gerekli.'); return; }
     const out = await askOpenBot(id, text);
     if (!out.ok) { fail(out.status === 401 ? 401 : 502, out.error); return; }
-    res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: true }));
+    res.writeHead(200, { ...BASE_CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: true }));
   } catch {
     fail(502, 'OpenBot görevi gönderilemedi.');
   }
 }
 
 function handler(req, res) {
-  if (req.method === 'OPTIONS') { res.writeHead(204, CORS).end(); return; }
+  const origin = req.headers.origin;
+  const allowed = origin ? allowedOrigin(origin) : null;
+  // Local per-request CORS headers: no wildcard, only a verified loopback Origin gets a grant.
+  const CORS = allowed ? { ...BASE_CORS, 'access-control-allow-origin': allowed, vary: 'Origin' } : BASE_CORS;
+  if (req.method === 'OPTIONS') {
+    if (origin && !allowed) { res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Forbidden origin'); return; }
+    res.writeHead(204, CORS).end();
+    return;
+  }
+  if (origin && !allowed) {
+    res.writeHead(403, { 'content-type': 'application/json; charset=utf-8' }).end(JSON.stringify({ error: 'Origin engellendi.' }));
+    return;
+  }
+  if (!hostAllowed(req)) {
+    res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' }).end('Forbidden host');
+    return;
+  }
 
   if (req.method === 'POST' && req.url === '/event') {
     let body = '';
@@ -777,6 +878,9 @@ function handler(req, res) {
       const next = { ...readJson(CONTROL_FILE, {}), ...parsed, updatedAt: Date.now() };
       if (!Number.isFinite(Number(next.autoRetryMax))) next.autoRetryMax = 0;
       next.autoRetryMax = Math.max(0, Math.min(5, Number(next.autoRetryMax)));
+      // Auto-retry sends messages to agents, so it needs an explicit opt-in as well as a positive count.
+      next.autoRetry = next.autoRetry === true && next.autoRetryMax > 0;
+      if (!next.autoRetry) next.autoRetryMax = 0;
       writeJson(CONTROL_FILE, next);
       res.writeHead(200, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ ok: true, control: next }));
     }).catch(() => res.writeHead(400, { ...CORS, 'content-type': 'application/json' }).end(JSON.stringify({ error: 'Invalid JSON' })));

@@ -85,6 +85,28 @@ export function seatFor(roleId: string | undefined | null): AgentId {
 
 export const isVacant = (seat: AgentId) => seat !== 'manager' && !roleSeat.has(seat);
 
+// Snapshot the pristine demo roster once, so switching from live back to the built-in team restores
+// the five default people instead of keeping the live team's names and roles.
+const DEFAULT_IDS: AgentId[] = ['manager', 'research', 'developer', 'designer', 'qa'];
+const DEFAULT_PROFILES = JSON.parse(JSON.stringify(PROFILES)) as typeof PROFILES;
+const DEFAULT_SEAT_MODEL = JSON.parse(JSON.stringify(SEAT_MODEL)) as typeof SEAT_MODEL;
+const DEFAULT_SEAT_PALETTE = JSON.parse(JSON.stringify(SEAT_PALETTE)) as typeof SEAT_PALETTE;
+const DEFAULT_SEAT_WEAR = JSON.parse(JSON.stringify(SEAT_WEAR)) as typeof SEAT_WEAR;
+
+export function resetTeam() {
+  for (const key of Object.keys(PROFILES)) delete PROFILES[key];
+  for (const [key, value] of Object.entries(DEFAULT_PROFILES)) PROFILES[key] = { ...value };
+  for (const key of Object.keys(SEAT_MODEL)) delete SEAT_MODEL[key];
+  Object.assign(SEAT_MODEL, DEFAULT_SEAT_MODEL);
+  for (const key of Object.keys(SEAT_PALETTE)) delete SEAT_PALETTE[key];
+  Object.assign(SEAT_PALETTE, DEFAULT_SEAT_PALETTE);
+  for (const key of Object.keys(SEAT_WEAR)) delete SEAT_WEAR[key];
+  Object.assign(SEAT_WEAR, DEFAULT_SEAT_WEAR);
+  roleSeat.clear();
+  OPENBOT.clear();
+  setAgentIds([...DEFAULT_IDS]);
+}
+
 /** One desk per teammate. The director sits in the corner office. */
 export function applyTeam(team: TeamRole[]): AgentId[] {
   roleSeat.clear();
