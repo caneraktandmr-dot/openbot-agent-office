@@ -89,30 +89,30 @@ export function OfficeScene() {
   return (
     <Canvas
       shadows={{ type: THREE.PCFShadowMap }}
-      dpr={RENDER ? RENDER.dpr : [1, 1.5]}
+      dpr={RENDER ? RENDER.dpr : [1, 2]}
       frameloop={RENDER ? 'never' : 'always'}
       style={RENDER ? { position: 'fixed', left: 0, top: 0, width: RENDER.w, height: RENDER.h } : undefined}
       camera={{ position: PRESETS.overview.pos.toArray(), fov: 45, near: 0.1, far: 220 }}
-      gl={{ antialias: false, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: true }}
+      gl={{ antialias: true, toneMapping: THREE.NoToneMapping, stencil: false, preserveDrawingBuffer: true }}
       onCreated={(state) => { if (import.meta.env.DEV) (window as unknown as { __r3f: unknown }).__r3f = state; }}
       onPointerMissed={() => { if (mode === 'overview') select(null); }}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {/* evening: dark outside, the office lit warm from inside */}
-      <color attach="background" args={['#0b1222']} />
-      <fog attach="fog" args={['#0b1222', 60, 150]} />
+      {/* daylight office: gray stone bounce, warm wood, black ceiling stays in shadow */}
+      <color attach="background" args={['#1c2430']} />
+      <fog attach="fog" args={['#1c2430', 70, 170]} />
 
-      <hemisphereLight args={['#4a5f8f', '#2a1d14']} intensity={inside ? INSIDE.hemisphere : 0.6} />
-      <ambientLight intensity={inside ? INSIDE.ambient : 0.1} color="#ffe2c2" />
-      <pointLight position={[0, 4, 0]} intensity={0.3} color="#7c9cff" distance={30} />
-      <pointLight position={[-15, 3, 5]} intensity={0.2} color="#fbbf24" distance={20} />
-      {/* moonlight */}
+      <hemisphereLight args={['#d5dde6', '#8d7a66']} intensity={inside ? INSIDE.hemisphere : 0.55} />
+      <ambientLight intensity={inside ? INSIDE.ambient : 0.08} color="#f3efe8" />
+      <pointLight position={[0, 4, 0]} intensity={0.12} color="#e8eef6" distance={30} />
+      <pointLight position={[-15, 3, 5]} intensity={0.16} color="#ffd7a8" distance={20} />
+      {/* window light, same side as the glass wall */}
       <directionalLight
-        position={[22, 30, 18]}
-        intensity={0.75}
-        color="#a9bcff"
+        position={[8, 22, 28]}
+        intensity={1.05}
+        color="#fff6ea"
         castShadow
-        shadow-mapSize={[2048, 2048]}
+        shadow-mapSize={[4096, 4096]}
         shadow-camera-left={-34}
         shadow-camera-right={34}
         shadow-camera-top={30}
@@ -126,13 +126,13 @@ export function OfficeScene() {
       <ShadowRoof />
       {/* inside, the lamps reach the corners too (see inside.ts) */}
       {ROOM_LIGHTS.map(([x, z, i, d], k) => (
-        <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color="#ffcf98" />
+        <pointLight key={k} position={[x, 2.7, z]} intensity={inside ? insideIntensity(i, 2.7) : i * 0.7} distance={inside ? d * INSIDE.reach : d} decay={inside ? INSIDE.decay : 2} color="#fff1dc" />
       ))}
 
       <Environment resolution={512} frames={1} background={false}>
-        <Lightformer form="rect" intensity={0.7} color="#ffd9b0" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[20, 10, 1]} />
-        <Lightformer form="rect" intensity={0.4} color="#ffb47a" position={[-12, 3, 0]} rotation-y={Math.PI / 2} scale={[10, 4, 1]} />
-        <Lightformer form="rect" intensity={0.3} color="#7f95d6" position={[12, 3, 0]} rotation-y={-Math.PI / 2} scale={[10, 4, 1]} />
+        <Lightformer form="rect" intensity={0.45} color="#e7edf4" position={[0, 6, 0]} rotation-x={Math.PI / 2} scale={[20, 10, 1]} />
+        <Lightformer form="rect" intensity={1.1} color="#fff4e4" position={[0, 3.2, 16]} scale={[18, 3, 1]} />
+        <Lightformer form="rect" intensity={0.25} color="#c9a27a" position={[-12, 2.4, 0]} rotation-y={Math.PI / 2} scale={[10, 3, 1]} />
       </Environment>
 
       <Office />
@@ -151,13 +151,13 @@ export function OfficeScene() {
       <DebugBridge />
       <EffectComposer multisampling={1}>
         {/* at eye level a 1.1 m occlusion radius turns every corner brown, so inside it is tighter and lighter */}
-        <N8AO aoRadius={inside ? INSIDE.ao.radius : 1.1} intensity={inside ? INSIDE.ao.intensity : 2.6} distanceFalloff={1.2} color="#3a2414" halfRes quality="medium" />
-        <Bloom intensity={0.3} luminanceThreshold={0.8} luminanceSmoothing={0.2} mipmapBlur />
-        <Noise opacity={0.02} />
-        <HueSaturation saturation={0.12} />
-        <BrightnessContrast brightness={0.03} contrast={0.12} />
+        <N8AO aoRadius={inside ? INSIDE.ao.radius : 0.7} intensity={inside ? INSIDE.ao.intensity : 1.35} distanceFalloff={0.8} color="#1e242c" quality="high" />
+        <Bloom intensity={0.12} luminanceThreshold={0.92} luminanceSmoothing={0.3} mipmapBlur />
+        <Noise opacity={0.006} />
+        <HueSaturation saturation={-0.04} />
+        <BrightnessContrast brightness={0.02} contrast={0.08} />
         <ToneMapping mode={ToneMappingMode.ACES_FILMIC} />
-        <Vignette offset={0.25} darkness={0.55} />
+        <Vignette offset={0.4} darkness={0.28} />
       </EffectComposer>
     </Canvas>
   );
