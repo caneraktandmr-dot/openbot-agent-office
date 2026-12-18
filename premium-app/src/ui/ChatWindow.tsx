@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import type { AgentId } from '../core/types';
 import { PROFILES } from '../core/agents';
 import { AgentBadge, StatusPill } from './common';
@@ -20,7 +21,7 @@ function SpeakingBars({ color }: { color: string }) {
 }
 
 export function ChatWindow({ id }: { id: AgentId }) {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, messages: st.messages, chatPending: st.chatPending, voiceOn: st.voiceOn, openChat: st.openChat, setVoice: st.setVoice })));
   const a = s.agents[id];
   const [text, setText] = useState('');
   const box = useRef<HTMLDivElement>(null);

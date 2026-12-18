@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 
 export function AutoAssign() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, assignTask: st.assignTask })));
   const [title, setTitle] = useState('');
   const [result, setResult] = useState<string | null>(null);
 

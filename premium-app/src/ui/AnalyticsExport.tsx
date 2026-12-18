@@ -1,7 +1,8 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 
 export function AnalyticsExport() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks })));
   const tasks = Object.values(s.tasks);
   const agents = Object.values(s.agents).filter((a) => !a.vacant);
 

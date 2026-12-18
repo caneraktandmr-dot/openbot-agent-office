@@ -1,8 +1,9 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { agentBodies } from '../world/runtime';
 
 export function Minimap() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents })));
   const agents = Object.values(s.agents).filter((a: any) => !a.vacant);
 
   // Map coordinates: office is roughly -20 to 20 in x and z

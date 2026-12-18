@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { loadNotificationRules } from './NotificationRules';
 import { playTone } from '../core/sound';
 
 export function NotificationCenter() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, logs: st.logs, soundOn: st.soundOn })));
   const [filter, setFilter] = useState<'all' | 'error' | 'task' | 'result'>('all');
   const seenAlerts = useRef<Set<string>>(new Set());
 

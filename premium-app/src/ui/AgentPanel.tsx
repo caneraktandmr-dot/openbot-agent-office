@@ -1,5 +1,6 @@
 import { motion } from 'motion/react';
 import { useOffice, type PanelTab } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { PROFILES } from '../core/agents';
 import type { AgentId } from '../core/types';
 import { AgentBadge, Btn, Progress, StatusPill, clock } from './common';
@@ -15,7 +16,7 @@ const TABS: { id: PanelTab; label: string }[] = [
 const TASK_TR: Record<string, string> = { queued: 'kuyrukta', running: 'sürüyor', completed: 'bitti', error: 'hata', paused: 'durdu' };
 
 export function AgentPanel({ id }: { id: AgentId }) {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, messages: st.messages, logs: st.logs, adapter: st.adapter, tab: st.tab, togglePause: st.togglePause, select: st.select, setTab: st.setTab, openChat: st.openChat, openModal: st.openModal })));
   const a = s.agents[id];
   const tasks = Object.values(s.tasks).filter((t) => t.assignee === id).sort((x, y) => x.createdAt - y.createdAt);
   const current = a.currentTaskId ? s.tasks[a.currentTaskId] : undefined;

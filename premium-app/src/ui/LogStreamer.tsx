@@ -1,8 +1,9 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { useRef, useEffect } from 'react';
 
 export function LogStreamer() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ logs: st.logs })));
   const logs = s.logs;
   const scrollRef = useRef<HTMLDivElement>(null);
 

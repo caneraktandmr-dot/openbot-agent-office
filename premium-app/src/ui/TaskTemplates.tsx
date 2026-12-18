@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 
 interface TaskTemplate {
   id: string;
@@ -30,7 +31,7 @@ function saveTemplates(t: TaskTemplate[]) {
 }
 
 export function TaskTemplates() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, assignTask: st.assignTask })));
   const [templates, setTemplates] = useState<TaskTemplate[]>(loadTemplates);
   const [newName, setNewName] = useState('');
   const [newTitle, setNewTitle] = useState('');

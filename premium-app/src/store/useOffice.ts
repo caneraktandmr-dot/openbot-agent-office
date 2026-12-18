@@ -116,8 +116,9 @@ function speakNotification(text: string) {
 function speak(text: string, lang: Lang) {
   if (!('speechSynthesis' in window)) return;
   const u = new SpeechSynthesisUtterance(text.replace(/[✅"]/g, ''));
-  u.lang = lang === 'uz' ? 'uz-UZ' : 'tr-TR';
-  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(lang === 'uz' ? 'uz' : 'tr'));
+  const tag = lang === 'uz' ? 'uz' : lang === 'tr' ? 'tr' : 'en';
+  u.lang = lang === 'uz' ? 'uz-UZ' : lang === 'tr' ? 'tr-TR' : 'en-US';
+  const voice = speechSynthesis.getVoices().find((v) => v.lang.toLowerCase().startsWith(tag));
   if (voice) u.voice = voice;
   u.rate = 1.05;
   speechSynthesis.cancel();
@@ -159,7 +160,7 @@ export const useOffice = create<OfficeState>((set, get) => {
 
   return {
     ...blank(),
-    lang: 'en',
+    lang: 'tr',
     adapter,
     source: start,
     liveStatus: IN_PLUGIN ? 'connecting' : null,

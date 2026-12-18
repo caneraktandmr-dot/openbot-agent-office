@@ -1,4 +1,5 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { AgentBadge } from './common';
 import { useState } from 'react';
 
@@ -10,7 +11,7 @@ const COLUMNS: { id: string; label: string; color: string }[] = [
 ];
 
 export function KanbanBoard() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, dispatch: st.dispatch })));
   const tasks = Object.values(s.tasks);
   const [draggedTask, setDraggedTask] = useState<string | null>(null);
 

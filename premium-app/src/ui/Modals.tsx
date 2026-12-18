@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { motion } from 'motion/react';
 import { useOffice, selectProject } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { AGENT_IDS, type AgentId, type Task } from '../core/types';
 import { PROFILES } from '../core/agents';
 import { AgentBadge, Btn, Progress, StatusPill } from './common';
@@ -78,7 +79,7 @@ export function MeetingModal() {
 }
 
 export function AssignModal() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, adapter: st.adapter, assignFor: st.assignFor, submitProject: st.submitProject, assignTask: st.assignTask, select: st.select, openModal: st.openModal })));
   const [agent, setAgent] = useState<AgentId>(s.assignFor ?? 'developer');
   const [title, setTitle] = useState('');
   const go = () => { if (title.trim()) { s.assignTask(agent, title); s.openModal(null); s.select(agent, 'tasks'); } };
@@ -102,8 +103,8 @@ export function AssignModal() {
 }
 
 export function ManagerModal() {
-  const s = useOffice();
-  const project = selectProject(s);
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks, adapter: st.adapter, assignFor: st.assignFor, submitProject: st.submitProject, assignTask: st.assignTask, select: st.select, openModal: st.openModal })));
+  const project = useOffice(selectProject);
   const list = Object.values(s.tasks).sort((a, b) => a.createdAt - b.createdAt);
   const [title, setTitle] = useState('');
   return (

@@ -1,8 +1,9 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { AgentBadge } from './common';
 
 export function PerformanceDashboard() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks })));
   const agents = Object.values(s.agents).filter((a) => !a.vacant);
   const tasks = Object.values(s.tasks);
 

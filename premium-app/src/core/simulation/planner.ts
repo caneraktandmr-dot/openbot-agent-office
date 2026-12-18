@@ -14,64 +14,64 @@ export interface PlannedTask {
 
 interface Blueprint {
   match: RegExp;
-  features: { en: string; uz: string }[];
+  features: Record<Lang, string>[];
 }
 
 const BLUEPRINTS: Blueprint[] = [
   {
-    match: /e-?commerce|shop|store|market|do['‘’]?kon|savdo|магазин/i,
+    match: /e-?commerce|shop|store|market|do['‘’]?kon|savdo|магазин|mağaza/i,
     features: [
-      { en: 'Product catalog', uz: 'Mahsulotlar katalogi' },
-      { en: 'Cart & checkout', uz: 'Savat va to‘lov' },
-      { en: 'Login page', uz: 'Login sahifa' },
+      { en: 'Product catalog', uz: 'Mahsulotlar katalogi', tr: 'Ürün kataloğu' },
+      { en: 'Cart & checkout', uz: 'Savat va to‘lov', tr: 'Sepet ve ödeme' },
+      { en: 'Login page', uz: 'Login sahifa', tr: 'Giriş sayfası' },
     ],
   },
   {
-    match: /landing|lending|promo|portfolio/i,
+    match: /landing|lending|promo|portfolio|tanıtım/i,
     features: [
-      { en: 'Hero section', uz: 'Hero bo‘limi' },
-      { en: 'Pricing section', uz: 'Narxlar bo‘limi' },
-      { en: 'Contact form', uz: 'Aloqa formasi' },
+      { en: 'Hero section', uz: 'Hero bo‘limi', tr: 'Açılış bölümü' },
+      { en: 'Pricing section', uz: 'Narxlar bo‘limi', tr: 'Fiyatlandırma bölümü' },
+      { en: 'Contact form', uz: 'Aloqa formasi', tr: 'İletişim formu' },
     ],
   },
   {
     match: /dashboard|admin|crm|analytics|panel/i,
     features: [
-      { en: 'Login page', uz: 'Login sahifa' },
-      { en: 'KPI charts', uz: 'KPI grafiklar' },
-      { en: 'Data table', uz: 'Ma’lumotlar jadvali' },
+      { en: 'Login page', uz: 'Login sahifa', tr: 'Giriş sayfası' },
+      { en: 'KPI charts', uz: 'KPI grafiklar', tr: 'KPI grafikleri' },
+      { en: 'Data table', uz: 'Ma’lumotlar jadvali', tr: 'Veri tablosu' },
     ],
   },
   {
-    match: /mobile|ios|android|ilova/i,
+    match: /mobile|ios|android|ilova|uygulama/i,
     features: [
-      { en: 'Onboarding', uz: 'Onboarding' },
-      { en: 'Home screen', uz: 'Bosh ekran' },
-      { en: 'Profile screen', uz: 'Profil ekrani' },
+      { en: 'Onboarding', uz: 'Onboarding', tr: 'Tanıtım ekranları' },
+      { en: 'Home screen', uz: 'Bosh ekran', tr: 'Ana ekran' },
+      { en: 'Profile screen', uz: 'Profil ekrani', tr: 'Profil ekranı' },
     ],
   },
   {
     match: /api|backend|server|bot/i,
     features: [
-      { en: 'Data model', uz: 'Ma’lumotlar modeli' },
-      { en: 'REST endpoints', uz: 'REST endpointlar' },
-      { en: 'Auth', uz: 'Avtorizatsiya' },
+      { en: 'Data model', uz: 'Ma’lumotlar modeli', tr: 'Veri modeli' },
+      { en: 'REST endpoints', uz: 'REST endpointlar', tr: 'REST uç noktaları' },
+      { en: 'Auth', uz: 'Avtorizatsiya', tr: 'Kimlik doğrulama' },
     ],
   },
   {
-    match: /blog|news|yangilik|journal/i,
+    match: /blog|news|yangilik|journal|haber/i,
     features: [
-      { en: 'Post list', uz: 'Maqolalar ro‘yxati' },
-      { en: 'Post page', uz: 'Maqola sahifasi' },
-      { en: 'Admin editor', uz: 'Admin muharrir' },
+      { en: 'Post list', uz: 'Maqolalar ro‘yxati', tr: 'Yazı listesi' },
+      { en: 'Post page', uz: 'Maqola sahifasi', tr: 'Yazı sayfası' },
+      { en: 'Admin editor', uz: 'Admin muharrir', tr: 'Yönetici editörü' },
     ],
   },
 ];
 
-const DEFAULT_FEATURES = [
-  { en: 'Login page', uz: 'Login sahifa' },
-  { en: 'Main page', uz: 'Asosiy sahifa' },
-  { en: 'Settings', uz: 'Sozlamalar' },
+const DEFAULT_FEATURES: Record<Lang, string>[] = [
+  { en: 'Login page', uz: 'Login sahifa', tr: 'Giriş sayfası' },
+  { en: 'Main page', uz: 'Asosiy sahifa', tr: 'Ana sayfa' },
+  { en: 'Settings', uz: 'Sozlamalar', tr: 'Ayarlar' },
 ];
 
 const jitter = (n: number) => Math.round(n * (0.85 + Math.random() * 0.3));
@@ -82,7 +82,9 @@ export function planProject(brief: string, lang: Lang): PlannedTask[] {
   const features = (bp ? bp.features : DEFAULT_FEATURES).map((f) => f[lang]);
   const t = lang === 'uz'
     ? { research: 'Tadqiqot: raqobatchilar va talablar', system: 'Design system va wireframe', design: 'UI dizayn', build: 'Kod', test: 'Test', review: 'Yakuniy ko‘rib chiqish va topshirish' }
-    : { research: 'Research: competitors & requirements', system: 'Design system & wireframes', design: 'UI design', build: 'Build', test: 'Test', review: 'Final review & delivery' };
+    : lang === 'tr'
+      ? { research: 'Araştırma: rakipler ve gereksinimler', system: 'Tasarım sistemi ve tel çerçeve', design: 'Arayüz tasarımı', build: 'Kodlama', test: 'Test', review: 'Son kontrol ve teslim' }
+      : { research: 'Research: competitors & requirements', system: 'Design system & wireframes', design: 'UI design', build: 'Build', test: 'Test', review: 'Final review & delivery' };
 
   const tasks: PlannedTask[] = [
     { key: 'research', assignee: 'research', title: t.research, effort: jitter(14), after: [], kind: 'research' },
@@ -109,5 +111,11 @@ export const BUGS: Record<Lang, string[]> = {
     'sekin internetda forma ikki marta yuborilyapti',
     '375px dan kichik ekranda layout buzilyapti',
     'jami summa chegirma kodini hisobga olmayapti',
+  ],
+  tr: [
+    'oturum anahtarı 1 dakika sonra geçersiz oluyor',
+    'yavaş bağlantıda form iki kez gönderiliyor',
+    '375 pikselden dar ekranlarda yerleşim bozuluyor',
+    'toplam tutar indirim kodunu hesaba katmıyor',
   ],
 };

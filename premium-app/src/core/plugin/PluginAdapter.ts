@@ -164,6 +164,7 @@ export class PluginAdapter implements AgentDataAdapter {
     }
     const t = a.currentTaskId ? this.ctx.getState().tasks[a.currentTaskId] : null;
     if (lang === 'uz') return t ? `Men ${a.name}. Hozir "${t.title}" ustida ishlayapman. Buyruqlar terminaldagi Claude Code yoki Codex’dan keladi.` : `Men ${a.name}. Hozir bo‘shman: vazifani terminaldagi Claude Code yoki Codex beradi.`;
+    if (lang === 'tr') return t ? `Ben ${a.name}. Şu an "${t.title}" üzerinde çalışıyorum. Görevleri terminaldeki Claude Code ya da Codex verir.` : `Ben ${a.name}. Şu an boştayım; görevi terminaldeki Claude Code ya da Codex verir.`;
     return t ? `I'm ${a.name}. I'm working on "${t.title}" right now. My orders come from Claude Code or Codex in your terminal.` : `I'm ${a.name}. I'm free right now: Claude Code or Codex in your terminal hands out the work.`;
   }
 

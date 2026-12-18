@@ -331,15 +331,15 @@ export class SimulationAdapter implements AgentDataAdapter {
       if (findsBug) {
         this.bugsFound++;
         const bug = pick(BUGS[this.lang]);
-        result = this.lang === 'uz' ? `1 ta xatolik topildi: ${bug}` : `1 bug found: ${bug}`;
+        result = this.lang === 'uz' ? `1 ta xatolik topildi: ${bug}` : this.lang === 'tr' ? `1 hata bulundu: ${bug}` : `1 bug found: ${bug}`;
         this.log(id, 'error', `Bug found in ${f}: ${bug}`);
         this.say('qa', L.handoff.bug(f, bug), 'developer');
         const fix: Task = {
-          id: uid('task'), projectId: task.projectId, title: (this.lang === 'uz' ? 'Tuzatish: ' : 'Fix: ') + bug, assignee: 'developer', collaborators: ['qa'],
+          id: uid('task'), projectId: task.projectId, title: (this.lang === 'uz' ? 'Tuzatish: ' : this.lang === 'tr' ? 'Düzeltme: ' : 'Fix: ') + bug, assignee: 'developer', collaborators: ['qa'],
           status: 'queued', progress: 0, dependsOn: [], effort: 8, createdAt: Date.now(), source: 'qa',
         };
         const retest: Task = {
-          id: uid('task'), projectId: task.projectId, title: (this.lang === 'uz' ? 'Qayta test: ' : 'Re-test: ') + f, assignee: 'qa', collaborators: ['developer'],
+          id: uid('task'), projectId: task.projectId, title: (this.lang === 'uz' ? 'Qayta test: ' : this.lang === 'tr' ? 'Tekrar test: ' : 'Re-test: ') + f, assignee: 'qa', collaborators: ['developer'],
           status: 'queued', progress: 0, dependsOn: [fix.id], effort: 5, createdAt: Date.now(), source: 'plan',
         };
         this.meta.set(fix.id, { kind: 'fix', feature: f, milestones: new Set(), thinkingUntil: 0 });

@@ -1,4 +1,5 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { AgentBadge } from './common';
 
 const TEAM_COLORS: Record<string, string> = {
@@ -11,7 +12,7 @@ const TEAM_COLORS: Record<string, string> = {
 };
 
 export function TeamPanel() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, select: st.select })));
   const agents = Object.values(s.agents).filter((a) => !a.vacant);
 
   // Group agents by their kind/role

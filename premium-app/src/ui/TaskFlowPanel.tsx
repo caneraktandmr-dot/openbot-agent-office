@@ -1,10 +1,11 @@
 ﻿import { useMemo, useState } from 'react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { AGENT_IDS } from '../core/types';
 import { AgentBadge, Btn, Section, StatusPill } from './common';
 
 export function TaskFlowPanel() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, messages: st.messages, ask: st.ask, select: st.select })));
   const agents = s.agents;
   const [agent, setAgent] = useState('');
   const [text, setText] = useState('');

@@ -65,7 +65,12 @@ function Stats() {
   const staffed = AGENT_IDS.filter((id) => agents[id] && !agents[id].vacant).length;
   const running = list.filter((t) => t.status === 'running').length;
   const completed = list.filter((t) => t.status === 'completed').length;
-  const pct = Math.round(project?.progress ?? 0);
+  const hasTasks = list.length > 0;
+  // In live mode the bridge streams tasks without a demo project, so derive the bar from task counts
+  // instead of showing "no project / 0%" next to finished work.
+  const pct = project ? Math.round(project.progress ?? 0) : hasTasks ? Math.round((completed / list.length) * 100) : 0;
+  const title = project ? project.title : hasTasks ? 'OpenBot görev akışı' : 'Henüz proje yok';
+  const status = project ? project.status : hasTasks ? 'canlı' : 'boş';
   const cards = [
     { label: 'Aktif ajanlar', value: `${active}/${staffed}`, color: '#22c55e' },
     { label: 'Süren görevler', value: running, color: '#fbbf24' },
@@ -82,8 +87,8 @@ function Stats() {
       ))}
       <div className="panel col-span-2 px-3 py-2.5">
         <div className="mb-1.5 flex items-center justify-between text-[12px]">
-          <span className="truncate font-semibold">{project ? project.title : 'Henüz proje yok'}</span>
-          <span className="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-bold uppercase text-muted">{project?.status ?? 'idle'}</span>
+          <span className="truncate font-semibold">{title}</span>
+          <span className="ml-2 shrink-0 rounded px-1.5 py-0.5 text-[10.5px] font-bold uppercase text-muted">{status}</span>
         </div>
         <Progress value={pct} color={project?.status === 'completed' ? '#22c55e' : '#7c9cff'} h={8} />
       </div>

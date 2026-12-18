@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { Btn } from './common';
 
 export function LifeHud() {
@@ -33,7 +34,7 @@ export function LifeHud() {
 }
 
 export function PauseMenu() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ cameraStyle: st.cameraStyle, chatWith: st.chatWith, modal: st.modal, menuOpen: st.menuOpen, hint: st.hint, dashboardOpen: st.dashboardOpen, setMode: st.setMode, setCameraStyle: st.setCameraStyle, openModal: st.openModal, setMenu: st.setMenu, setDashboard: st.setDashboard })));
   return (
     <motion.div className="pointer-events-auto fixed inset-0 z-40 flex items-center justify-center bg-black/55" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
       <motion.div initial={{ scale: 0.96 }} animate={{ scale: 1 }} className="panel w-[340px] p-5">

@@ -12,7 +12,7 @@ export type AgentStatus = 'idle' | 'thinking' | 'working' | 'completed' | 'error
 /** Named places in the office an agent can be sent to. */
 export type PlaceId = 'desk' | 'meeting' | 'whiteboard' | 'coffee' | 'visit' | 'security' | 'lounge';
 
-export type Lang = 'en' | 'uz';
+export type Lang = 'en' | 'uz' | 'tr';
 
 export interface AgentProfile {
   id: AgentId;

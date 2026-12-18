@@ -20,7 +20,9 @@ export default defineConfig({
           if (id.includes('@react-three') || id.includes('postprocessing') || id.includes('maath') || id.includes('three-stdlib') || id.includes('camera-controls')) return 'r3f';
           if (id.includes('motion')) return 'motion';
           if (id.includes('react-dom') || id.includes('/react/') || id.includes('\\react\\') || id.includes('scheduler')) return 'react-vendor';
-          if (id.includes('zustand')) return 'state';
+          // zustand imports react and react-vendor imports a helper back from zustand;
+          // keeping both in one chunk avoids a circular init that crashes the live page.
+          if (id.includes('zustand')) return 'react-vendor';
         },
       },
     },

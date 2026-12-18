@@ -1,4 +1,5 @@
 import { useOffice } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 
 const MOODS: Record<string, { emoji: string; label: string; color: string }> = {
   happy: { emoji: '😊', label: 'Mutlu', color: '#22c55e' },
@@ -22,7 +23,7 @@ function getMood(agent: any, tasks: any[]): string {
 }
 
 export function AgentMood() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, tasks: st.tasks })));
   const agents = Object.values(s.agents).filter((a: any) => !a.vacant);
   const tasks = Object.values(s.tasks);
 

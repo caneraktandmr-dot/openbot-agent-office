@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import { useOffice, type CameraPreset, type Theme } from '../store/useOffice';
+import { useShallow } from 'zustand/react/shallow';
 import { ScreenshotCapture } from './ScreenshotCapture';
 import { AudioAlerts } from './AudioAlerts';
 import { SHOTS } from '../scene/shots';
@@ -36,7 +37,7 @@ const SHOT_TR: Record<string, string> = {
 
 /** Data source and simulation speed live in a small settings menu, out of the way. */
 function Settings() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, adapter: st.adapter, source: st.source, liveStatus: st.liveStatus, lastSyncAt: st.lastSyncAt, speed: st.speed, running: st.running, mode: st.mode, cameraStyle: st.cameraStyle, preset: st.preset, voiceOn: st.voiceOn, theme: st.theme, setSource: st.setSource, setSpeed: st.setSpeed, setRunning: st.setRunning, setMode: st.setMode, setCameraStyle: st.setCameraStyle, goPreset: st.goPreset, playShot: st.playShot, setVoice: st.setVoice, setTheme: st.setTheme })));
   const [open, setOpen] = useState(false);
   return (
     <div className="relative">
@@ -108,7 +109,7 @@ function Shots() {
 }
 
 export function TopBar() {
-  const s = useOffice();
+  const s = useOffice(useShallow((st) => ({ agents: st.agents, adapter: st.adapter, source: st.source, liveStatus: st.liveStatus, lastSyncAt: st.lastSyncAt, speed: st.speed, running: st.running, mode: st.mode, cameraStyle: st.cameraStyle, preset: st.preset, voiceOn: st.voiceOn, theme: st.theme, setSource: st.setSource, setSpeed: st.setSpeed, setRunning: st.setRunning, setMode: st.setMode, setCameraStyle: st.setCameraStyle, goPreset: st.goPreset, playShot: st.playShot, setVoice: st.setVoice, setTheme: st.setTheme })));
   return (
     <header className="pointer-events-auto flex flex-wrap items-center gap-2 px-4 pt-3">
       <div className="panel flex items-center gap-3 px-3 py-2">
