@@ -9,7 +9,9 @@ export interface Reply { text: string; action?: ChatAction }
 
 const UZ_HINTS = /\b(salom|assalom|nima|qanday|qachon|qancha|necha|hozir|muammo|xato|yordam|rahmat|qil|kim|bor|yo['‘’]q|men|sen|siz|ish|vazifa|keyin|tayyor|davom|to['‘’]xta)\w*/i;
 const TR_HINTS = /[çğıöşü]/i;
-const TR_WORDS = /\b(merhaba|selam|nasıl|nasil|neden|niçin|nicin|ne zaman|ne kadar|şimdi|simdi|sorun|hata|yardım|yardim|teşekkür|tesekkur|sağol|sagol|görev|gorev|tamam|devam|dur|bekle|durum|ilerleme|bitir|yap|kim|takım|takim|var|yok|ben|sen|iş|is)\b/i;
+// Distinctively Turkish words only: short Latin tokens shared with English ("is", "var", "ben", "sen")
+// must not flip an English question to Turkish.
+const TR_WORDS = /\b(merhaba|selam|nasıl|nasil|neden|niçin|nicin|ne zaman|ne kadar|şimdi|simdi|sorun|hata|yardım|yardim|teşekkür|tesekkur|sağol|sagol|görev|gorev|tamam|devam|dur|bekle|durum|ilerleme|bitir|takım|takim|yapıyorsun|yapiyorsun|neler|hangi|bitti|değil|degil|mısın|misin|muyum|lütfen|lutfen)\b/i;
 
 export const detectLang = (text: string, fallback: Lang): Lang => {
   if (TR_HINTS.test(text) || TR_WORDS.test(text)) return 'tr';
