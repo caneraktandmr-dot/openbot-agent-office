@@ -5,7 +5,7 @@ import { useOffice } from '../store/useOffice';
 import type { AgentId } from '../core/types';
 import { PROFILES } from '../core/agents';
 import { drawScreen } from './screens';
-import { Prop } from './assets';
+import { Extra, Prop } from './assets';
 
 const DESK_TOP = 0.75;
 const hover = (on: boolean) => () => { document.body.style.cursor = on ? 'pointer' : ''; };
@@ -46,13 +46,13 @@ function MonitorScreen({ id, w, h }: { id: AgentId; w: number; h: number }) {
   );
 }
 
-/** Desk extras that make each workstation look like its owner's: [prop, x, z, rotY]. */
+/** Desk extras that make each workstation look like its owner's: [prop, x, z, rotY]. An `x:` prop comes from the Low Poly Office & Tech Pack. */
 const EXTRAS: Record<AgentId, [string, number, number, number?][]> = {
-  developer: [['Computer_Monitor_01', -0.62, -0.12, 0.35], ['Figure_Knight_01', 0.55, -0.3], ['Cup_Coffee_Disposable_Closed_01', 0.8, 0.05], ['Speaker_Computer_01', 0.42, -0.3]],
-  designer: [['GraphicsTablet_01', 0.55, 0.12], ['Plant_Flowers_01', -0.8, -0.2], ['PencilCup_01', 0.85, -0.25]],
-  research: [['Paper_Pile_01', -0.7, 0.05], ['FolderTray_01', 0.75, -0.18], ['Cup_Coffee_Disposable_Closed_01', 0.5, 0.15]],
-  qa: [['Headphones_01', -0.65, 0.1], ['DeskToy_NewtownsCradle_01', 0.72, -0.22], ['Plant_08', -0.85, -0.28]],
-  manager: [['Phone_Desk_01', 0.75, -0.05], ['Globe_01', -0.85, -0.22], ['Trophy_01', 0.9, -0.3]],
+  developer: [['Computer_Monitor_01', -0.62, -0.12, 0.35], ['Figure_Knight_01', 0.55, -0.3], ['x:coffee_mug', 0.8, 0.05], ['x:desk_speaker', 0.42, -0.3, -0.4]],
+  designer: [['GraphicsTablet_01', 0.55, 0.12], ['Plant_Flowers_01', -0.8, -0.2], ['x:pen_cup', 0.85, -0.25]],
+  research: [['x:paper_stack', -0.7, 0.05, 0.2], ['FolderTray_01', 0.75, -0.18], ['x:coffee_mug', 0.5, 0.15]],
+  qa: [['Headphones_01', -0.65, 0.1], ['DeskToy_NewtownsCradle_01', 0.72, -0.22], ['Plant_08', -0.85, -0.28], ['x:tablet', 0.62, 0.32, -0.3]],
+  manager: [['Phone_Desk_01', 0.75, -0.05], ['Globe_01', -0.85, -0.22], ['Trophy_01', 0.9, -0.3], ['x:desk_speaker', 0.48, -0.34, 0.4], ['x:smartphone', -0.42, 0.32, 0.3]],
 };
 
 const NOTES = ['Note_01', 'Note_02', 'Note_03', 'Note_04', 'Note_05', 'Note_06', 'Note_07'];
@@ -112,7 +112,9 @@ export function Workstation({ id, x, z, rot = 0 }: { id: AgentId; x: number; z: 
       <Prop name="Computer_Mouse_01" position={[0.62, DESK_TOP + 0.01, 0.18]} />
       <Prop name="Desklamp_01" position={[-0.78, DESK_TOP, -0.28]} rot={0.4} />
       <Prop name="Computer_Tower_Modern_01" position={[0.72, 0, -0.12]} />
-      {(EXTRAS[id] ?? []).map(([name, ex, ez, r], i) => <Prop key={i} name={name} position={[ex, DESK_TOP, ez]} rot={r ?? 0} />)}
+      {(EXTRAS[id] ?? []).map(([name, ex, ez, r], i) => name.startsWith('x:')
+        ? <Extra key={i} file={name.slice(2)} position={[ex, DESK_TOP, ez]} rot={r ?? 0} />
+        : <Prop key={i} name={name} position={[ex, DESK_TOP, ez]} rot={r ?? 0} />)}
       <Prop name={isManager ? 'Chair_10' : 'Chair_05'} position={[0, 0, 0.82]} rot={Math.PI} />
       {/* name plate in the owner's color */}
       <mesh position={[0.45, DESK_TOP + 0.04, 0.4]} rotation={[-0.6, 0, 0]}>
@@ -139,6 +141,16 @@ const CLUTTER = [
 ];
 /** Free spots on a staff desk for clutter: [x, z]. */
 const CLUTTER_SPOTS: [number, number][] = [[0.86, 0.3], [-0.86, 0.32], [-0.2, 0.36], [0.42, -0.36], [-0.7, -0.12], [0.92, 0.08], [0.28, 0.38], [-0.38, 0.05]];
+/** The same clutter, replaced by the Low Poly Office & Tech Pack props when that pack is installed. */
+const ARCHIVE_CLUTTER: Record<string, { file: string; scale?: number }> = {
+  Stapler_01: { file: 'stapler' },
+  Cup_Pens_01: { file: 'pen_cup' },
+  Headset_01: { file: 'headset', scale: 0.78 },
+  Headset_02: { file: 'headset', scale: 0.78 },
+  Cellphone_01: { file: 'smartphone' },
+  Cellphone_02: { file: 'smartphone' },
+  Speaker_Bluetooth_01: { file: 'desk_speaker', scale: 0.85 },
+};
 const UNDER_DESK = ['FootRest_01', 'Cord_Board_01', 'Cord_Desk_02', 'Socket_Floor_01', 'Briefcase_Laptop_01', 'Cord_Desk_01', 'Bucket_01'];
 const ON_PARTITION = ['Child_Art_01', 'Calender_01', 'Child_Art_01', 'Calender_01'];
 
@@ -159,14 +171,23 @@ export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: n
       <Prop name={seed % 2 ? 'Computer_Keyboard_02' : 'Computer_Keyboard_01'} position={[0.1, DESK_TOP, 0.18]} />
       <Prop name={['Computer_Mousepad_01', 'Computer_Mousepad_02'][seed % 2]} position={[0.6, DESK_TOP, 0.18]} />
       <Prop name={['Computer_Mouse_01', 'Computer_Mouse_02', 'Computer_Mouse_03'][seed % 3]} position={[0.6, DESK_TOP + 0.01, 0.18]} />
-      {clutter.map((c, i) => <Prop key={i} name={c.name} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} />)}
+      {clutter.map((c, i) => {
+        const archive = ARCHIVE_CLUTTER[c.name];
+        return archive
+          ? <Extra key={i} file={archive.file} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} scale={archive.scale ?? 1} />
+          : <Prop key={i} name={c.name} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} />;
+      })}
       <Prop name={UNDER_DESK[seed % UNDER_DESK.length]} position={[-0.3, 0, -0.1]} rot={seed} />
       <Prop name={ON_PARTITION[seed % ON_PARTITION.length]} position={[0.6, 1.15, -0.46]} />
-      <Prop name={seed % 2 ? 'Cup_Coffee_Disposable_Closed_01' : 'Cup_Boss_01'} position={[-0.6, DESK_TOP, 0.1]} />
+      {seed % 2
+        ? <Prop name="Cup_Coffee_Disposable_Closed_01" position={[-0.6, DESK_TOP, 0.1]} />
+        : <Extra file="coffee_mug" position={[-0.6, DESK_TOP, 0.1]} rot={seed * 0.7} />}
       <Prop name={seed % 3 ? 'Paper_Pile_02' : 'Book_Group_02'} position={[0.72, DESK_TOP, -0.2]} rot={seed} scale={seed % 3 ? 1 : 0.5} />
       <Prop name={['Figure_Goblin_01', 'Figure_Viking_01', 'Figure_Cowgirl_01', 'PuzzleCube_01'][seed % 4]} position={[-0.45, DESK_TOP, -0.3]} />
       <Prop name={['Computer_Tower_Modern_01', 'Computer_Tower_01', 'Computer_Tower_02', 'Computer_Tower_Flat_01'][seed % 4]} position={[0.72, 0, -0.12]} />
-      <Prop name={['DeskLamp_06', 'DeskLamp_07', 'DeskLamp_08', 'Desklamp_04', 'DeskLamp_05', 'Desklamp_02', 'Desklamp_03', 'Plant_11'][seed % 8]} position={[-0.82, DESK_TOP, -0.3]} rot={0.5} />
+      {seed % 8 === 6
+        ? <Extra file="desk_lamp" position={[-0.82, DESK_TOP, -0.3]} rot={0.5 + seed * 0.4} />
+        : <Prop name={['DeskLamp_06', 'DeskLamp_07', 'DeskLamp_08', 'Desklamp_04', 'DeskLamp_05', 'Desklamp_02', 'Desklamp_03', 'Plant_11'][seed % 8]} position={[-0.82, DESK_TOP, -0.3]} rot={0.5} />}
       {seed % 3 !== 1 && <Prop name="NotePad_01" position={[-0.5, DESK_TOP, 0.3]} rot={seed * 0.7} />}
       {seed % 3 === 0 && <Prop name="Pen_01" position={[-0.38, DESK_TOP + 0.01, 0.3]} rot={seed} />}
       {seed % 4 === 1 && <Prop name={['Snack_02', 'Snack_04', 'Snack_06', 'Donut_Pink_01'][Math.floor(seed / 4) % 4]} position={[0.42, DESK_TOP, 0.32]} rot={seed} />}

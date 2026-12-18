@@ -16,7 +16,7 @@ import { Fitout } from './Fitout';
 import { StaticBatch } from './StaticBatch';
 import { SecurityLive } from './Security';
 import { BEACONS, TV_Z, VIDEO_WALL } from './socScreens';
-import { Prop, type Palette } from './assets';
+import { Extra, Prop, type Palette } from './assets';
 import { useCanvasTexture, roundRect, fitText, FONT, MONO } from './canvasTexture';
 import { agentBodies, player, shotCamera, walkers } from '../world/runtime';
 
@@ -526,6 +526,10 @@ function MeetingRoom() {
       <Prop name="Papers_02" position={[t.x + 1.0, 0.76, t.z - 0.3]} scale={0.4} />
       <Prop name="Clipboard_01" position={[t.x - 1.2, 0.76, t.z + 0.4]} rot={0.4} />
       <Prop name="Coffee_Tray_01_Full" position={[t.x + 1.5, 0.76, t.z + 0.1]} />
+      <Extra file="coffee_mug" position={[t.x + 0.3, 0.76, t.z + 0.1]} rot={1.2} />
+      <Extra file="tablet" position={[t.x - 0.15, 0.76, t.z - 0.62]} rot={0.25} />
+      <Extra file="smartphone" position={[t.x + 0.95, 0.76, t.z + 0.45]} rot={-0.6} />
+      <Extra file="projector" position={[-11.2, 0.75, -9.6]} rot={0.3} />
       <MeetingScreen />
       <Prop name="Whiteboard_02" position={[-11.0, 0, -13.2]} rot={-Math.PI / 2} />
       <Prop name="Presentation_Chart_01" position={[-10.8, 0, -6.3]} rot={-0.8} />
@@ -549,7 +553,7 @@ function ManagerOffice() {
       <Prop name="Couch_02" position={[-3.6, 0, -7.0]} rot={-Math.PI / 2} />
       <Prop name="CoffeeTable_03" position={[-4.75, 0, -7.0]} />
       <Prop name="Book_Magazine_01" position={[-4.75, 0.53, -7.0]} rot={0.4} />
-      <Prop name="Cup_Red_01" position={[-4.75, 0.53, -6.6]} />
+      <Extra file="coffee_mug" position={[-4.75, 0.53, -6.6]} rot={0.8} />
       <Prop name="CoatRack_01" position={[-9.45, 0, -13.3]} />
       {/* putting green along the east wall, away from the door; it runs 2.7 m toward -z with the hole at the far end */}
       <Prop name="Minigolf_Green_01" position={[-3.05, 0, -10.95]} />
@@ -578,7 +582,14 @@ function Studio() {
       <Prop name="Computer_Monitor_Double_01" position={[-0.9, 0.75, -6.55]} rot={Math.PI} screen="Sceen_03" />
       <Prop name="Computer_Keyboard_01" position={[-0.9, 0.75, -6.95]} rot={Math.PI} />
       <Prop name="Chair_05" position={[-0.9, 0, -7.55]} />
-      <Prop name="Headphones_01" position={[-0.3, 0.75, -6.75]} rot={Math.PI + 0.4} />
+      <Extra file="headset" position={[-1.5, 0.75, -6.4]} rot={0.6} />
+      <Extra file="pen_cup" position={[-0.35, 0.75, -6.4]} />
+      <Extra file="coffee_mug" position={[-0.32, 0.75, -7.0]} rot={1.4} />
+      <Extra file="desk_lamp" position={[-1.5, 0.75, -6.95]} rot={Math.PI / 2} />
+      <Extra file="laptop" position={[3.05, 0.75, -8.35]} rot={0.45} />
+      <Extra file="computer_mouse" position={[3.62, 0.75, -8.5]} rot={0.5} />
+      <Extra file="paper_stack" position={[2.85, 0.75, -7.7]} rot={0.2} />
+      <Extra file="desktop_tower" position={[3.62, 0, -8.05]} rot={0.3} />
       <Prop name="Rug_05" position={[1.25, 0.005, -11.4]} palette="02" />
       <Prop name="Table_Drafting_01" position={[3.7, 0, -6.4]} rot={Math.PI} />
       <Prop name="CardboardBox_04" position={[-2.0, 0, -13.8]} rot={0.4} />
@@ -710,6 +721,7 @@ function Kitchen() {
       {[0, 1].map((z) => <Prop key={z} name="Kitchen_Cabinet_01" position={[-19.76, 1.55, z]} rot={Math.PI / 2} />)}
       <Prop name="Plant_09" position={[-19.45, 0.95, 1.7]} />
       <Prop name="Cup_03" position={[-19.4, 0.95, 0.4]} />
+      <Extra file="coffee_mug" position={[-19.38, 0.95, 2.05]} rot={-1.4} />
       <Prop name="Plant_Flowers_01" position={[k.x - 0.75, 0.95, k.z - 0.35]} />
       {/* island: two counters facing +z, two facing -z */}
       <Prop name="Kitchen_Counter_01" position={[k.x, 0, k.z]} />
@@ -720,6 +732,7 @@ function Kitchen() {
       <Prop name="Donut_Box_01" position={[k.x + 0.5, 0.95, k.z - 0.3]} rot={0.4} />
       <Prop name="Toaster_01" position={[k.x + 0.6, 0.95, k.z + 0.5]} />
       <Prop name="Cup_01" position={[k.x - 0.2, 0.95, k.z - 0.4]} />
+      <Extra file="coffee_mug" position={[k.x - 0.62, 0.95, k.z - 0.32]} rot={2.1} />
       {[[-0.5, 1.45, Math.PI], [0.5, 1.45, Math.PI], [-0.5, -1.45, 0], [0.5, -1.45, 0]].map(([dx, dz, r], i) => (
         <Prop key={i} name="Chair_11" position={[k.x + dx, 0, k.z + dz]} rot={r} />
       ))}
@@ -749,6 +762,11 @@ function Reception() {
       <Prop name="Computer_Mouse_02" position={[r.x - 0.05, 0.75, r.z - 0.02]} rot={Math.PI} />
       <Prop name="Plant_Flowers_02" position={[r.x - 1.35, 0.93, r.z - 0.1]} />
       <Prop name="Coffee_Tray_01_Full" position={[r.x + 1.35, 0.93, r.z + 0.6]} />
+      <Extra file="pen_cup" position={[r.x + 0.72, 0.75, r.z + 0.32]} />
+      <Extra file="paper_stack" position={[r.x + 1.05, 0.75, r.z + 0.25]} rot={0.25} />
+      <Extra file="stapler" position={[r.x - 0.38, 0.75, r.z + 0.35]} rot={0.5} />
+      <Extra file="wifi_router" position={[r.x - 0.75, 0.93, r.z + 0.48]} rot={-0.3} />
+      <Extra file="office_plant" position={[-13.5, 0, 7.9]} />
       <Prop name="Sign_Receptionist_01" position={[r.x - 0.2, 1.005, r.z + 0.58]} />
       <Prop name="Chair_05" position={[r.x + 0.3, 0, r.z - 0.7]} />
       <Prop name="Couch_04" position={[LOBBY_SOFA.x, 0, LOBBY_SOFA.z]} rot={Math.PI / 2} />
@@ -789,6 +807,7 @@ function Lounge() {
       <Prop name="Couch_06" position={[-8.1, 0, 8.2]} />
       <Prop name="CoffeeTable_03" position={[-8.1, 0, 9.4]} />
       <Prop name="Cup_Red_01" position={[-8.0, 0.53, 9.3]} />
+      <Extra file="coffee_mug" position={[-8.3, 0.53, 9.4]} rot={0.9} />
       <Prop name="ArcadeMachine_01" position={[-9.33, 0, 5.2]} rot={Math.PI / 2} screen="Sceen_Arcade_01" />
       <Prop name="Shelf_06" position={[-6.0, 0, -2.28]} />
       <Prop name="Book_Group_04" position={[-5.6, 0.89, -2.28]} />
@@ -810,6 +829,9 @@ function Workspace() {
       {[2.2, 2.9, 3.6, 4.3].map((z, i) => <Prop key={z} name={i % 2 ? 'Cabinets_03' : 'Cabinets_01'} position={[19.62, 0, z]} rot={-Math.PI / 2} />)}
       <Prop name="PaperTray_01_Full_01" position={[19.62, 1.51, 2.2]} rot={-Math.PI / 2} />
       <Prop name="Photocopier_01" position={[16.5, 0, 12.8]} rot={Math.PI} />
+      <Extra file="printer" position={[12.7, 0.75, 13.55]} rot={Math.PI} />
+      <Extra file="paper_stack" position={[13.35, 0.75, 13.6]} rot={0.35} />
+      <Extra file="wall_clock" position={[19.82, 2.4, 5.8]} rot={-Math.PI / 2} />
       <Prop name="PaperShredder_01" position={[18.0, 0, 12.9]} rot={Math.PI} />
       <Prop name="WaterCooler_01" position={[19.5, 0, 8.4]} rot={-Math.PI / 2} />
       <Prop name="Sign_Sales_01" position={[8.75, 2.55, -2.36]} />

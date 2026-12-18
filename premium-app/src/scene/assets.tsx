@@ -1,6 +1,6 @@
 // Synty POLYGON Office props (public/models, converted with tools/synty_to_gltf.py).
 // One glTF holds every prop as a named node; <Prop> clones the one it needs.
-import { useMemo } from 'react';
+import { Suspense, useMemo, useSyncExternalStore } from 'react';
 import { useGLTF } from '@react-three/drei';
 import * as THREE from 'three';
 
@@ -151,5 +151,83 @@ export function Prop({ name, position = [0, 0, 0], rot = 0, rotation, scale = 1,
     <group position={position} rotation={rotation ?? [0, rot, 0]} scale={scale} {...events}>
       <primitive object={obj} />
     </group>
+  );
+}
+
+/**
+ * Props from the Low Poly Office & Tech Pack, one .glb per prop, installed on this computer by
+ * plugin/premium/install_extras.mjs. The manifest lists what is actually present, so a machine
+ * without the pack simply renders nothing instead of failing on a missing file.
+ */
+export const EXTRAS_URL = '/models/extras';
+const extraFiles = new Set<string>();
+const extraListeners = new Set<() => void>();
+let extrasReady = false;
+let extrasStarted = false;
+
+function startExtras() {
+  if (extrasStarted || typeof fetch === 'undefined') return;
+  extrasStarted = true;
+  fetch(`${EXTRAS_URL}/manifest.json`, { cache: 'no-store' })
+    .then((r) => (r.ok ? r.json() : null))
+    .then((list: unknown) => {
+      if (!Array.isArray(list)) return;
+      for (const f of list) {
+        if (typeof f !== 'string') continue;
+        extraFiles.add(f);
+        useGLTF.preload(`${EXTRAS_URL}/${f}.glb`);
+      }
+    })
+    .catch(() => { /* no pack installed */ })
+    .finally(() => {
+      extrasReady = true;
+      for (const l of extraListeners) l();
+    });
+}
+startExtras();
+
+const subscribeExtras = (cb: () => void) => { extraListeners.add(cb); return () => { extraListeners.delete(cb); }; };
+const extrasSnapshot = () => extrasReady;
+
+export interface ExtraProps {
+  /** Manifest name, e.g. "coffee_mug". */
+  file: string;
+  position?: [number, number, number];
+  /** Rotation around Y in radians. */
+  rot?: number;
+  rotation?: [number, number, number];
+  scale?: number | [number, number, number];
+}
+
+function ExtraModel({ file, position = [0, 0, 0], rot = 0, rotation, scale = 1 }: ExtraProps) {
+  const { scene } = useGLTF(`${EXTRAS_URL}/${file}.glb`);
+  const obj = useMemo(() => {
+    const c = scene.clone(true);
+    c.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh) return;
+      m.castShadow = true;
+      m.receiveShadow = true;
+      const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
+      for (const one of Array.isArray(mat) ? mat : [mat]) one.envMapIntensity = 0.6;
+    });
+    return c;
+  }, [scene]);
+  return (
+    <group position={position} rotation={rotation ?? [0, rot, 0]} scale={scale}>
+      <primitive object={obj} />
+    </group>
+  );
+}
+
+/** One prop from the installed Low Poly Office & Tech Pack; renders nothing when the pack is absent. */
+export function Extra(props: ExtraProps) {
+  const ready = useSyncExternalStore(subscribeExtras, extrasSnapshot, extrasSnapshot);
+  if (!ready || !extraFiles.has(props.file)) return null;
+  // Its own boundary: a prop still loading must not hide the whole office.
+  return (
+    <Suspense fallback={null}>
+      <ExtraModel {...props} />
+    </Suspense>
   );
 }
