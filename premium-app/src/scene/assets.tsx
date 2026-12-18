@@ -88,12 +88,12 @@ function prepare(root: THREE.Object3D) {
     m.castShadow = !glass;
     m.receiveShadow = true;
     if (mat.map) mat.map.anisotropy = 16;
-    if (glass) { mat.depthWrite = false; mat.roughness = 0.1; mat.metalness = 0.9; }
-    if (metal) { mat.roughness = 0.3; mat.metalness = 0.8; }
-    if (wood) { mat.roughness = 0.7; mat.metalness = 0.05; }
+    if (glass) { mat.depthWrite = false; mat.roughness = 0.08; mat.metalness = 0.9; }
+    if (metal) { mat.roughness = 0.35; mat.metalness = 0.75; }
+    if (wood) { mat.roughness = 0.72; mat.metalness = 0.04; }
     // Enhance all materials
-    if (mat.roughness !== undefined) mat.roughness = Math.max(0.1, Math.min(0.9, mat.roughness));
-    mat.envMapIntensity = 0.5;
+    if (mat.roughness !== undefined) mat.roughness = Math.max(0.18, Math.min(0.92, mat.roughness));
+    mat.envMapIntensity = 0.35;
   });
 }
 
