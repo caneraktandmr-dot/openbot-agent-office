@@ -1,4 +1,4 @@
-import { Suspense, useEffect, useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Canvas, useThree } from '@react-three/fiber';
 import { Environment, Lightformer } from '@react-three/drei';
 import { EffectComposer, N8AO, Bloom, Vignette, ToneMapping, HueSaturation, BrightnessContrast, Noise } from '@react-three/postprocessing';
@@ -7,7 +7,6 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useOffice } from '../store/useOffice';
 import { Office } from './Office';
-import { DustMotes } from './DustMotes';
 import { CameraDirector, PRESETS } from './CameraDirector';
 import { FOOTPRINT } from '../world/layout';
 import { RENDER, RenderController } from './RenderController';
@@ -132,9 +131,6 @@ export function OfficeScene() {
       </Environment>
 
       <Office />
-      <Suspense fallback={null}>
-        <DustMotes />
-      </Suspense>
       <CameraDirector />
       {RENDER && <RenderController />}
       {PERF_SHOT && <PerfProbe />}
