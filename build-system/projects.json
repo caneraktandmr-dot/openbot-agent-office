@@ -11,7 +11,11 @@
         "frontend"
       ],
       "install": "npm install",
-      "test": "npm run build"
+      "test": "npm run build",
+      "lint": "",
+      "typecheck": "npx tsc --noEmit",
+      "smoke": "npm run build",
+      "required": true
     },
     {
       "name": "cadam",
@@ -26,7 +30,11 @@
         "archive"
       ],
       "install": "npm install",
-      "test": "npm run typecheck"
+      "test": "npm run typecheck",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "",
+      "required": false
     },
     {
       "name": "kicad-mcp-server",
@@ -41,7 +49,11 @@
         "archive"
       ],
       "install": "npm install",
-      "test": "npm run test:ts"
+      "test": "npm run test:ts",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "",
+      "required": false
     },
     {
       "name": "text-to-cad",
@@ -55,7 +67,11 @@
         "archive"
       ],
       "install": "npm install",
-      "test": "npm run build:packages"
+      "test": "npm run build:packages",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "",
+      "required": false
     },
     {
       "name": "greenware",
@@ -70,7 +86,11 @@
         "archive"
       ],
       "install": "python -m pip install -e .",
-      "test": "python -m compileall -q src"
+      "test": "python -m compileall -q src",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "python -m compileall -q src",
+      "required": false
     },
     {
       "name": "freecad-mcp",
@@ -86,7 +106,11 @@
         "archive"
       ],
       "install": "python -m pip install -e .",
-      "test": "python -m compileall -q src"
+      "test": "python -m compileall -q src",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "python -m compileall -q src",
+      "required": false
     },
     {
       "name": "mcp-for-blender",
@@ -103,7 +127,11 @@
         "archive"
       ],
       "install": "python -m pip install -e .",
-      "test": "python -m compileall -q src"
+      "test": "python -m compileall -q src",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "python -m compileall -q src",
+      "required": false
     },
     {
       "name": "robotics-agent-skills",
@@ -118,7 +146,11 @@
         "archive"
       ],
       "install": "",
-      "test": ""
+      "test": "",
+      "lint": "",
+      "typecheck": "",
+      "smoke": "",
+      "required": false
     }
   ],
   "version": 1

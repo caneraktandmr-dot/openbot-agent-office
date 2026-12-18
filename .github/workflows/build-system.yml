@@ -1,0 +1,50 @@
+﻿name: build-system
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  premium-app:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: premium-app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: premium-app/package-lock.json
+      - name: Install
+        run: npm ci
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Build
+        run: npm run build
+
+  build-system-smoke:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install premium app deps
+        shell: pwsh
+        run: cd premium-app; npm ci
+      - name: Doctor
+        shell: pwsh
+        run: ./build-system/build.ps1 -Doctor
+      - name: List
+        shell: pwsh
+        run: ./build-system/build.ps1 -List
+      - name: Build premium app via build system
+        shell: pwsh
+        run: ./build-system/build.ps1 -Name agent-office-premium
+      - name: Generate report
+        shell: pwsh
+        run: ./build-system/build.ps1 -Report

@@ -27,7 +27,28 @@ This fork (`caneraktandmr-dot/openbot-agent-office`) extends upstream Agent Offi
 - **Swarm mode** (`premium-app/src/ui/SwarmPanel.tsx`): splits a goal into subtasks and distributes them to OpenBot agents; optional Jev selection works when `TYPESAFE_API_KEY` is set.
 - **Turkish premium interface** with a built-in demo team, OpenBot source badge and simplified panels.
 - **Free asset path** (`plugin/premium/free_models.mjs` + Quaternius/Kenney scripts) alongside the original paid Synty/Mixamo flow.
+- **Autonomous build system** (`build-system/`): registry-based build/test/install/doctor/smoke commands, logs, JSON status, report and HTML dashboard.
 - **Local-first API**: every HTTP endpoint is bound to loopback and rejects requests whose `Origin` or `Host` is not a loopback address; cross-origin wildcard CORS is gone. URL capture refuses private/loopback targets and caps response size/time.
+
+## Build System
+
+```powershell
+# Liste / durum
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -List
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -Doctor
+
+# Build / test / smoke
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -Name agent-office-premium
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -All -DryRun
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -Name greenware -Test
+
+# Rapor / dashboard
+powershell -ExecutionPolicy Bypass -File build-system/build.ps1 -Report
+powershell -ExecutionPolicy Bypass -File build-system/dashboard.ps1
+```
+
+Kayıtlı projeler: `agent-office-premium`, `cadam`, `kicad-mcp-server`, `text-to-cad`, `greenware`, `freecad-mcp`, `mcp-for-blender`, `robotics-agent-skills`.  
+Detay: [`build-system/README.md`](build-system/README.md)
 
 **Requirements:** Node.js **22.5 or newer** (`node:sqlite`). The original upstream parts still work with Claude Code and Codex CLI.
 
