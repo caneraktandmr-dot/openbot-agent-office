@@ -7,11 +7,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { useOffice } from '../store/useOffice';
 import { Office } from './Office';
-import { Agents } from './Agents';
-import { Connections } from './Connections';
 import { DustMotes } from './DustMotes';
-import { Player } from './Player';
-import { Npcs } from './Npcs';
 import { CameraDirector, PRESETS } from './CameraDirector';
 import { FOOTPRINT } from '../world/layout';
 import { RENDER, RenderController } from './RenderController';
@@ -137,11 +133,7 @@ export function OfficeScene() {
 
       <Office />
       <Suspense fallback={null}>
-        <Agents />
-        <Connections />
         <DustMotes />
-        <Npcs />
-        <Player />
       </Suspense>
       <CameraDirector />
       {RENDER && <RenderController />}
