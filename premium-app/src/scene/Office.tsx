@@ -44,10 +44,12 @@ function Walls() {
       <mesh position={[0, Hh/2, -D/2]} receiveShadow castShadow><boxGeometry args={[W, Hh, 0.22]} /><primitive object={wallMat} attach="material" /></mesh>
       <mesh position={[0, Hh/2, D/2]} receiveShadow castShadow><boxGeometry args={[W, Hh, 0.22]} /><primitive object={wallMat} attach="material" /></mesh>
 
-      {/* left wall with doorway to kitchen */}
+      {/* left wall with doorways to kitchen and lonca */}
       <mesh position={[-W/2, Hh/2, -6.5]} receiveShadow castShadow><boxGeometry args={[0.22, Hh, 5]} /><primitive object={wallMat} attach="material" /></mesh>
-      <mesh position={[-W/2, Hh/2, 5.5]} receiveShadow castShadow><boxGeometry args={[0.22, Hh, 7]} /><primitive object={wallMat} attach="material" /></mesh>
+      <mesh position={[-W/2, Hh/2, 1.5]} receiveShadow castShadow><boxGeometry args={[0.22, Hh, 3]} /><primitive object={wallMat} attach="material" /></mesh>
+      <mesh position={[-W/2, Hh/2, 7.5]} receiveShadow castShadow><boxGeometry args={[0.22, Hh, 3]} /><primitive object={wallMat} attach="material" /></mesh>
       <mesh position={[-W/2, 2.9, -2]} receiveShadow castShadow><boxGeometry args={[0.22, 1.0, 4]} /><primitive object={wallMat} attach="material" /></mesh>
+      <mesh position={[-W/2, 2.9, 4.5]} receiveShadow castShadow><boxGeometry args={[0.22, 1.0, 3]} /><primitive object={wallMat} attach="material" /></mesh>
 
       {/* right wall with window and doorways to side rooms */}
       <mesh position={[W/2, Hh/2, -7.5]} receiveShadow castShadow><boxGeometry args={[0.22, Hh, 3]} /><primitive object={wallMat} attach="material" /></mesh>
@@ -64,7 +66,7 @@ function Walls() {
       <mesh position={[0, 1.6, -D/2 + 0.13]} receiveShadow><boxGeometry args={[12, 2.8, 0.08]} /><primitive object={woodMat} attach="material" /></mesh>
       <mesh position={[0, 0.08, -D/2 + 0.13]} receiveShadow><boxGeometry args={[12.2, 0.16, 0.1]} /><meshStandardMaterial color="#6f533a" roughness={0.7} /></mesh>
 
-      {[[-W/2+0.12,0.06,0,0.02,0.12,D-0.2],[W/2-0.12,0.06,-7.5,0.02,0.12,3],[W/2-0.12,0.06,-1.5,0.02,0.12,3],[W/2-0.12,0.06,7.0,0.02,0.12,4],[0,0.06,-D/2+0.12,W-0.2,0.12,0.02],[0,0.06,D/2-0.12,W-0.2,0.12,0.02]].map((a,i)=>(
+      {[[-W/2+0.12,0.06,-6.5,0.02,0.12,5],[-W/2+0.12,0.06,1.5,0.02,0.12,3],[-W/2+0.12,0.06,7.5,0.02,0.12,3],[W/2-0.12,0.06,-7.5,0.02,0.12,3],[W/2-0.12,0.06,-1.5,0.02,0.12,3],[W/2-0.12,0.06,7.0,0.02,0.12,4],[0,0.06,-D/2+0.12,W-0.2,0.12,0.02],[0,0.06,D/2-0.12,W-0.2,0.12,0.02]].map((a,i)=>(
         <mesh key={`t${i}`} position={[a[0],a[1],a[2]]}><boxGeometry args={[a[3],a[4],a[5]]}/><primitive object={trimMat} attach="material" /></mesh>
       ))}
 
@@ -273,6 +275,28 @@ function GameRoom() {
   );
 }
 
+function LoncaRoom() {
+  return (
+    <group>
+      <RoomShell name="lonca" x={-16.5} z={5.5} w={9} d={7} color="#ddd8cf" floorColor="#d7d1c8" doorSide="right" label="Lonca" />
+      <Extra file="g3d_meeting-table" position={[-16.5, 0, 5.5]} rot={0} scale={1.0} />
+      <Extra file="g3d_conference-chair" position={[-17.8, 0, 5.5]} rot={H} scale={1.05} />
+      <Extra file="g3d_conference-chair" position={[-15.2, 0, 5.5]} rot={-H} scale={1.05} />
+      <Extra file="g3d_conference-chair" position={[-16.5, 0, 4.4]} rot={0} scale={1.05} />
+      <Extra file="g3d_conference-chair" position={[-16.5, 0, 6.6]} rot={Math.PI} scale={1.05} />
+      <Extra file="g3d_corner-sofa" position={[-19.2, 0, 7.6]} rot={Math.PI} scale={0.9} />
+      <Extra file="g3d_coffee-table" position={[-18.8, 0, 6.2]} rot={0} scale={0.9} />
+      <Extra file="g3d_monstera-plant" position={[-13.8, 0, 8.0]} scale={1.2} />
+      <Extra file="whiteboard" position={[-19.8, 0, 4.2]} rot={H} scale={1.2} />
+      <mesh position={[-16.5, 0.76, 2.8]} castShadow receiveShadow><boxGeometry args={[2.4,0.06,0.8]} /><meshStandardMaterial color="#d3b487" roughness={0.48} metalness={0.05} envMapIntensity={0.4} /></mesh>
+      {[[-17.4,0.38,2.45],[-15.6,0.38,2.45],[-17.4,0.38,3.15],[-15.6,0.38,3.15]].map((p,i)=>(
+        <mesh key={i} position={p as any} castShadow><boxGeometry args={[0.06,0.76,0.06]} /><meshStandardMaterial color="#2a2a2a" roughness={0.28} metalness={0.72} envMapIntensity={1.1} /></mesh>
+      ))}
+      <Extra file="office_plant" position={[-13.8, 0, 3.2]} scale={1.1} />
+    </group>
+  );
+}
+
 function EntranceArea() {
   return (
     <group position={[-8.0, 0, 7.8]}>
@@ -299,7 +323,8 @@ export function Office() {
         <SecurityRoom />
         <LoungeRoom />
         <GameRoom />
-        <Extra file="g3d_monstera-plant" position={[-11.2, 0, 7.5]} scale={1.35} />
+        <LoncaRoom />
+        <Extra file="g3d_monstera-plant" position={[-11.2, 0, 1.5]} scale={1.35} />
         <Extra file="office_plant" position={[10.8, 0, 7.8]} scale={1.2} />
         <Extra file="trash_bin" position={[-10.8, 0, -7.5]} scale={1.1} />
       </group>
