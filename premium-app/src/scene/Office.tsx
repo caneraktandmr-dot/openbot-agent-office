@@ -828,6 +828,19 @@ function Workspace() {
       <WallSign position={[WHITEBOARD.x, 2.84, WHITEBOARD.z + 0.05]} />
       {[2.2, 2.9, 3.6, 4.3].map((z, i) => <Prop key={z} name={i % 2 ? 'Cabinets_03' : 'Cabinets_01'} position={[19.62, 0, z]} rot={-Math.PI / 2} />)}
       <Prop name="PaperTray_01_Full_01" position={[19.62, 1.51, 2.2]} rot={-Math.PI / 2} />
+      {/* Photo row: Grab3D CC0 desks, dividers, chairs and lockers, real-world metres. */}
+      {[0, 1, 2].map((i) => (
+        <group key={`g3d${i}`} position={[7.2 + i * 1.75, 0, 13.55]}>
+          <Extra file="g3d_office-desk" />
+          <Extra file="g3d_conference-chair" position={[0.15, 0, 0.72]} rot={Math.PI} />
+          <Extra file="g3d_office-divider" position={[0, 0, -0.62]} />
+          <Extra file="g3d_drawer-unit" position={[0.55, 0, 0.15]} />
+        </group>
+      ))}
+      <Extra file="g3d_school-locker" position={[4.6, 0, 13.2]} rot={Math.PI / 2} />
+      <Extra file="g3d_monstera-plant" position={[17.2, 0, 11.4]} />
+      <Extra file="g3d_ceiling-lamp" position={[8.9, 2.15, 13.2]} />
+      <Extra file="g3d_ceiling-lamp" position={[10.6, 2.15, 13.2]} />
       <Prop name="Photocopier_01" position={[16.5, 0, 12.8]} rot={Math.PI} />
       <Extra file="printer" position={[12.7, 0.75, 13.55]} rot={Math.PI} />
       <Extra file="paper_stack" position={[13.35, 0.75, 13.6]} rot={0.35} />
