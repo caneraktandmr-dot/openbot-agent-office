@@ -1,4 +1,4 @@
-// The office building, made of Synty POLYGON Office pieces placed on the floor plan in world/layout.ts.
+﻿// The office building, made of Synty POLYGON Office pieces placed on the floor plan in world/layout.ts.
 import { Suspense, useEffect, useMemo, useRef } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -406,7 +406,7 @@ function Whiteboard() {
     });
     ctx.font = `600 24px ${FONT}`;
     ctx.fillStyle = '#9aa1b2';
-    if (!running.length) ctx.fillText(project?.status === 'completed' ? 'All tasks completed ✓' : 'Waiting for the next brief…', 44, 300);
+    if (!running.length) ctx.fillText(project?.status === 'completed' ? 'All tasks completed âœ“' : 'Waiting for the next briefâ€¦', 44, 300);
   }, [project?.title, pct, done, list.length, running.map((t) => t.id + Math.round(t.progress / 5)).join()]);
 
   return (
@@ -439,7 +439,7 @@ function MeetingScreen() {
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = '#7c9cff';
     ctx.font = `700 30px ${MONO}`;
-    ctx.fillText(inMeeting ? `● KICKOFF · ${inMeeting} in the room` : 'MEETING ROOM · LIVE STATUS', 48, 66);
+    ctx.fillText(inMeeting ? `â— KICKOFF Â· ${inMeeting} in the room` : 'MEETING ROOM Â· LIVE STATUS', 48, 66);
     ctx.fillStyle = '#e9edf5';
     ctx.font = `800 46px ${FONT}`;
     ctx.fillText(fitText(ctx, project ? project.title : 'Ready for next brief', w - 96), 48, 132);
@@ -498,7 +498,7 @@ function WallSign({ position, light = false, width = 2.9 }: { position: [number,
     ctx.fillText('OFFICE', 30 + ctx.measureText('AGENT ').width, 130);
     ctx.font = `600 26px ${MONO}`;
     ctx.fillStyle = light ? '#f1dcc4' : '#5b6478';
-    ctx.fillText('AI TEAM · ALWAYS ON', 34, 180);
+    ctx.fillText('AI TEAM Â· ALWAYS ON', 34, 180);
   }, [light]);
   return (
     <mesh position={position}>
@@ -557,9 +557,6 @@ function ManagerOffice() {
       <Prop name="CoatRack_01" position={[-9.45, 0, -13.3]} />
       {/* putting green along the east wall, away from the door; it runs 2.7 m toward -z with the hole at the far end */}
       <Prop name="Minigolf_Green_01" position={[-3.05, 0, -10.95]} />
-      <Prop name="Minigolf_Flag_01" position={[-3.05, 0.09, -13.35]} />
-      <Prop name="Minigolf_Ball_01" position={[-3.0, 0.13, -12.1]} />
-      <Prop name="Minigolf_Club_01" position={[-3.35, 0.71, -11.25]} rot={0.4} />
       <Prop name="Sign_Manager_01" position={[-9.35, 2.6, -4.84]} />
       <group onClick={click(() => openModal('manager'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
         <Prop name="Presentation_Chart_01" position={[d.x + 2.2, 0, d.z + 1.0]} rot={-0.6} />
@@ -592,8 +589,6 @@ function Studio() {
       <Extra file="desktop_tower" position={[3.62, 0, -8.05]} rot={0.3} />
       <Prop name="Rug_05" position={[1.25, 0.005, -11.4]} palette="02" />
       <Prop name="Table_Drafting_01" position={[3.7, 0, -6.4]} rot={Math.PI} />
-      <Prop name="CardboardBox_04" position={[-2.0, 0, -13.8]} rot={0.4} />
-      <Prop name="Cord_Pile_01" position={[0.9, 0, -10.6]} rot={0.2} />
       <Prop name="Poster_02" position={[-2.33, 2.0, -9.5]} rot={Math.PI / 2} />
     </group>
   );
@@ -608,7 +603,6 @@ function ServerRoom() {
       <Prop name="Pallet_01" position={[6.0, 0, -14.3]} />
       <Prop name="CardboardBox_02" position={[6.0, 0.23, -14.3]} rot={0.3} />
       <Prop name="Cabinets_01" position={[9.6, 0, -6.2]} rot={-Math.PI / 2} />
-      <Prop name="Cord_Pile_01" position={[7.5, 0, -11.0]} rot={1.3} />
     </group>
   );
 }
@@ -632,8 +626,6 @@ function GameRoom() {
       <Prop name="Table_Round_02" position={[11.7, 0, -6.7]} />
       <Prop name="Chair_04" position={[11.7, 0, -7.6]} />
       <Prop name="Chair_04" position={[12.6, 0, -6.6]} rot={-Math.PI / 2} />
-      <Prop name="Snack_04" position={[11.3, 0.75, -6.4]} rot={0.6} />
-      <Prop name="Cup_Paper_01" position={[12.1, 0.75, -6.95]} />
     </group>
   );
 }
@@ -729,7 +721,6 @@ function Kitchen() {
       <Prop name="Kitchen_Counter_01" position={[k.x - 1, 0, k.z]} rot={Math.PI} />
       <Prop name="Kitchen_Counter_01" position={[k.x, 0, k.z]} rot={Math.PI} />
       <Prop name="FruitBowl_01" position={[k.x - 0.4, 0.95, k.z + 0.3]} />
-      <Prop name="Donut_Box_01" position={[k.x + 0.5, 0.95, k.z - 0.3]} rot={0.4} />
       <Prop name="Toaster_01" position={[k.x + 0.6, 0.95, k.z + 0.5]} />
       <Prop name="Cup_01" position={[k.x - 0.2, 0.95, k.z - 0.4]} />
       <Extra file="coffee_mug" position={[k.x - 0.62, 0.95, k.z - 0.32]} rot={2.1} />
@@ -895,3 +886,5 @@ export function Office() {
     </Suspense>
   );
 }
+
+

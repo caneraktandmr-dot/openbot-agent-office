@@ -92,10 +92,11 @@ export function Workstation({ id, x, z, rot = 0 }: { id: AgentId; x: number; z: 
   const color = isError ? '#ef4444' : (PROFILES[id]?.color ?? '#3b82f6');
   return (
     <group position={[x, 0, z]} rotation-y={rot}>
-      {!isManager && <Cubicle x={0} z={0} seed={id.length * 3 + x} />}
-      <Prop name={isManager ? 'Desk_03' : 'Desk_04'} scale={isManager ? 1 : [0.93, 1, 1]} />
+      {!isManager && <Extra file="g3d_office-divider" position={[0, 0, -0.48]} scale={[1.05, 0.86, 0.18]} />}
+      <Extra file="g3d_office-desk" scale={[isManager ? 1.15 : 1, 1, 0.78]} />
+      <Extra file="g3d_drawer-unit" position={[0.46, 0, 0.06]} scale={[1.1, 1.2, 0.72]} />
       {/* The person sits on the +z side and faces -z; the monitor's screen faces +z, toward them and the camera. */}
-      <group position={[0.15, DESK_TOP, -0.2]} onClick={click} onPointerOver={() => { hover(true)(); setHot(true); }} onPointerOut={() => { hover(false)(); setHot(false); }}>
+      <group position={[0.05, DESK_TOP, -0.2]} onClick={click} onPointerOver={() => { hover(true)(); setHot(true); }} onPointerOut={() => { hover(false)(); setHot(false); }}>
         <Prop name="Computer_Monitor_02" />
         <group position={[0, 0.30, 0.095]}>
           <MonitorScreen id={id} w={0.58} h={0.33} />
@@ -107,17 +108,13 @@ export function Workstation({ id, x, z, rot = 0 }: { id: AgentId; x: number; z: 
           )}
         </group>
       </group>
-      <Prop name="Computer_Keyboard_01" position={[0.15, DESK_TOP, 0.18]} />
-      <Prop name="Computer_Mousepad_01" position={[0.62, DESK_TOP, 0.18]} />
-      <Prop name="Computer_Mouse_01" position={[0.62, DESK_TOP + 0.01, 0.18]} />
-      <Prop name="Desklamp_01" position={[-0.78, DESK_TOP, -0.28]} rot={0.4} />
-      <Prop name="Computer_Tower_Modern_01" position={[0.72, 0, -0.12]} />
+      <Prop name="Computer_Keyboard_01" position={[0.05, DESK_TOP, 0.18]} />
+      <Prop name="Computer_Mouse_01" position={[0.3, DESK_TOP + 0.01, 0.2]} />
       {(EXTRAS[id] ?? []).map(([name, ex, ez, r], i) => name.startsWith('x:')
         ? <Extra key={i} file={name.slice(2)} position={[ex, DESK_TOP, ez]} rot={r ?? 0} />
         : <Prop key={i} name={name} position={[ex, DESK_TOP, ez]} rot={r ?? 0} />)}
-      <Prop name={isManager ? 'Chair_10' : 'Chair_05'} position={[0, 0, 0.82]} rot={Math.PI} />
-      {/* name plate in the owner's color */}
-      <mesh position={[0.45, DESK_TOP + 0.04, 0.4]} rotation={[-0.6, 0, 0]}>
+      <Extra file="g3d_conference-chair" position={[0.02, 0, 0.7]} rot={Math.PI} scale={[1.15, 1.9, 1.15]} />
+      <mesh position={[0.35, DESK_TOP + 0.04, 0.36]} rotation={[-0.6, 0, 0]}>
         <boxGeometry args={[0.3, 0.07, 0.01]} />
         <meshBasicMaterial color={color} toneMapped={false} />
       </mesh>
