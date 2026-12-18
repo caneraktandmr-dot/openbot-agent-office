@@ -533,8 +533,8 @@ function MeetingRoom() {
       <MeetingScreen />
       <Prop name="Whiteboard_02" position={[-11.0, 0, -13.2]} rot={-Math.PI / 2} />
       <Prop name="Presentation_Chart_01" position={[-10.8, 0, -6.3]} rot={-0.8} />
-      <Prop name="Clock_02" position={[-10.06, 2.4, -10.2]} rot={-Math.PI / 2} />
-      <Prop name="Poster_Stocks_01" position={[-17.0, 2.0, -14.83]} />
+
+
       <Prop name="Rug_01" position={[t.x, 0.005, t.z]} rot={Math.PI / 2} scale={[1.3, 1, 1.6]} palette="04" />
     </group>
   );
@@ -556,8 +556,8 @@ function ManagerOffice() {
       <Extra file="coffee_mug" position={[-4.75, 0.53, -6.6]} rot={0.8} />
       <Prop name="CoatRack_01" position={[-9.45, 0, -13.3]} />
       {/* putting green along the east wall, away from the door; it runs 2.7 m toward -z with the hole at the far end */}
-      <Prop name="Minigolf_Green_01" position={[-3.05, 0, -10.95]} />
-      <Prop name="Sign_Manager_01" position={[-9.35, 2.6, -4.84]} />
+
+
       <group onClick={click(() => openModal('manager'))} onPointerOver={pointer(true)} onPointerOut={pointer(false)}>
         <Prop name="Presentation_Chart_01" position={[d.x + 2.2, 0, d.z + 1.0]} rot={-0.6} />
       </group>
@@ -574,7 +574,7 @@ function Studio() {
       <Prop name="Camera_Tripod_01" position={[0.5, 0, -9.6]} rot={Math.PI - 0.1} />
       <Prop name="Camera_Tripod_02" position={[2.3, 0, -9.9]} rot={Math.PI + 0.25} />
       <Prop name="Microphone_01" position={[1.25, 0, -11.5]} rot={Math.PI} />
-      <Prop name="Divider_Folding_01" position={[4.6, 0, -11.0]} rot={Math.PI / 2} />
+
       <Prop name="Desk_04" position={[-0.9, 0, -6.7]} rot={Math.PI} />
       <Prop name="Computer_Monitor_Double_01" position={[-0.9, 0.75, -6.55]} rot={Math.PI} screen="Sceen_03" />
       <Prop name="Computer_Keyboard_01" position={[-0.9, 0.75, -6.95]} rot={Math.PI} />
@@ -589,7 +589,7 @@ function Studio() {
       <Extra file="desktop_tower" position={[3.62, 0, -8.05]} rot={0.3} />
       <Prop name="Rug_05" position={[1.25, 0.005, -11.4]} palette="02" />
       <Prop name="Table_Drafting_01" position={[3.7, 0, -6.4]} rot={Math.PI} />
-      <Prop name="Poster_02" position={[-2.33, 2.0, -9.5]} rot={Math.PI / 2} />
+
     </group>
   );
 }
@@ -614,13 +614,13 @@ function GameRoom() {
       <Prop name="TableTennis_Paddle_01" position={[TABLE_TENNIS.x - 1.2, 0.77, TABLE_TENNIS.z + 0.4]} rotation={[-Math.PI / 2, 0, 0.6]} />
       <Prop name="ArcadeMachine_01" position={[19.3, 0, -8.6]} rot={-Math.PI / 2} screen="Sceen_Arcade_01" />
       <Prop name="Jukebox_01" position={[19.3, 0, -6.6]} rot={-Math.PI / 2} />
-      <Prop name="Neon_Cactus_01" position={[19.4, 1.63, -6.6]} rot={-Math.PI / 2} />
+
       <Prop name="Chair_BeanBag_02" position={[13.0, 0, -12.6]} rot={0.6} />
       <Prop name="Chair_BeanBag_04" position={[13.4, 0, -13.9]} rot={-0.3} />
       <Prop name="Couch_06" position={[17.6, 0, -14.2]} />
       <Prop name="CoffeeTable_01" position={[15.6, 0, -13.2]} />
-      <Prop name="Console_PlayBox_01" position={[15.6, 0.42, -13.2]} />
-      <Prop name="B:FeatureWall_Wood_01" position={[12.5, 0, -14.98]} />
+
+
       <Prop name="Rug_04" position={[15.6, 0.005, -13.0]} rot={Math.PI / 2} palette="02" />
       <Prop name="VendingMachine_01" position={[19.4, 0, -11.3]} rot={-Math.PI / 2} />
       <Prop name="Table_Round_02" position={[11.7, 0, -6.7]} />
