@@ -1,4 +1,4 @@
-﻿{
+{
   "projects": [
     {
       "name": "agent-office-premium",
@@ -26,6 +26,13 @@
       "build": "npm run build:packages",
       "type": "node-workspace",
       "note": "Workspace; needs npm install first if node_modules missing"
+    },
+    {
+      "name": "greenware",
+      "path": "C:/Users/User/agent-office/archive/greenware",
+      "build": "python -m compileall -q src",
+      "type": "python-package",
+      "note": "Greenware 3D asset/scene builder; optional deps (wgpu/manifold) may be needed for full use"
     }
   ]
 }
