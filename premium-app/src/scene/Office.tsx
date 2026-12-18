@@ -9,12 +9,18 @@ function Floor() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0, 0]} receiveShadow>
         <planeGeometry args={[24, 18]} />
-        <meshStandardMaterial color="#c8c8c4" roughness={0.32} metalness={0.08} />
+        <meshStandardMaterial color="#bfc2c4" roughness={0.22} metalness={0.12} envMapIntensity={0.8} />
       </mesh>
       {[-8,-4,0,4,8].map((x) => [-4,0,4].map((z) => (
         <mesh key={`s${x}${z}`} rotation={[-Math.PI / 2, 0, 0]} position={[x, 0.002, z]} receiveShadow>
           <planeGeometry args={[3.96, 3.96]} />
-          <meshStandardMaterial color={((x+z)%8===0)?'#d0d0cd':'#c2c2bf'} roughness={0.3} metalness={0.08} />
+          <meshStandardMaterial color={((x+z)%8===0)?'#cfd2d3':'#b8bbbd'} roughness={0.18} metalness={0.14} envMapIntensity={0.9} />
+        </mesh>
+      )))}
+      {[-8,-4,0,4,8].map((x) => [-4,0,4].map((z) => (
+        <mesh key={`sg${x}${z}`} rotation={[-Math.PI / 2, 0, 0]} position={[x+0.6, 0.003, z-0.4]} receiveShadow>
+          <planeGeometry args={[1.8, 0.06]} />
+          <meshStandardMaterial color="#aeb2b5" roughness={0.35} metalness={0.05} transparent opacity={0.35} />
         </mesh>
       )))}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, 0]} receiveShadow>
@@ -26,10 +32,10 @@ function Floor() {
 }
 
 function Walls() {
-  const wallMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8a8d90', roughness: 0.85, metalness: 0.05 }), []);
-  const trimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2f2f2f', roughness: 0.7, metalness: 0.1 }), []);
-  const ceilMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a3d40', roughness: 0.9, metalness: 0.15 }), []);
-  const woodMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8b6a4b', roughness: 0.65, metalness: 0.05 }), []);
+  const wallMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#8f9397', roughness: 0.92, metalness: 0.03, envMapIntensity: 0.2 }), []);
+  const trimMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#2a2b2d', roughness: 0.55, metalness: 0.2, envMapIntensity: 0.4 }), []);
+  const ceilMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#3a3d41', roughness: 0.95, metalness: 0.1 }), []);
+  const woodMat = useMemo(() => new THREE.MeshStandardMaterial({ color: '#9a7352', roughness: 0.58, metalness: 0.04, envMapIntensity: 0.35 }), []);
   const W = 24, D = 18, Hh = 3.4;
   return (
     <group>
@@ -59,7 +65,7 @@ function Walls() {
       <mesh position={[W/2, 0.25, 1]} receiveShadow castShadow><boxGeometry args={[0.22, 0.5, 4]} /><primitive object={wallMat} attach="material" /></mesh>
       <mesh position={[W/2, 1.65, 1]}><boxGeometry args={[0.05, 2.3, 3.8]} /><meshStandardMaterial color="#b7d4ea" transparent opacity={0.22} roughness={0.05} metalness={0.1} /></mesh>
       {[-0.9, 1, 2.9].map((z, i) => (
-        <mesh key={`wf${i}`} position={[W/2, 1.65, z]}><boxGeometry args={[0.14, 2.4, 0.1]} /><meshStandardMaterial color="#2a2a2a" roughness={0.4} metalness={0.5} /></mesh>
+        <mesh key={`wf${i}`} position={[W/2, 1.65, z]}><boxGeometry args={[0.14, 2.4, 0.1]} /><meshStandardMaterial color="#2a2a2a" roughness={0.28} metalness={0.72} envMapIntensity={1.1} /></mesh>
       ))}
 
       <mesh position={[0, 1.6, -D/2 + 0.13]} receiveShadow><boxGeometry args={[12, 2.8, 0.08]} /><primitive object={woodMat} attach="material" /></mesh>
@@ -85,7 +91,7 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
   return (
     <group position={[x, 0, z]} rotation={[0, rot, 0]}>
       {/* desktop */}
-      <mesh position={[0, 0.76, 0]} castShadow receiveShadow><boxGeometry args={[1.9, 0.06, 0.95]} /><meshStandardMaterial color="#d2b48a" roughness={0.55} metalness={0.04} /></mesh>
+      <mesh position={[0, 0.76, 0]} castShadow receiveShadow><boxGeometry args={[1.9, 0.06, 0.95]} /><meshStandardMaterial color="#d6bc8e" roughness={0.48} metalness={0.05} envMapIntensity={0.4} /></mesh>
       {/* metal frame */}
       {[[-0.9,0.38,-0.42],[0.9,0.38,-0.42],[-0.9,0.38,0.42],[0.9,0.38,0.42]].map((p,i)=>(
         <mesh key={i} position={p as any} castShadow><boxGeometry args={[0.06,0.76,0.06]} /><meshStandardMaterial color="#2a2a2a" roughness={0.35} metalness={0.65} /></mesh>
@@ -97,7 +103,7 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
       {/* modesty panel */}
       <mesh position={[0, 0.36, -0.4]} castShadow><boxGeometry args={[1.7,0.56,0.03]} /><meshStandardMaterial color="#3a3a3a" roughness={0.55} metalness={0.25} /></mesh>
       {/* drawer unit */}
-      <mesh position={[0.62, 0.34, 0]} castShadow receiveShadow><boxGeometry args={[0.45,0.62,0.75]} /><meshStandardMaterial color="#d8d8d5" roughness={0.45} metalness={0.1} /></mesh>
+      <mesh position={[0.62, 0.34, 0]} castShadow receiveShadow><boxGeometry args={[0.45,0.62,0.75]} /><meshStandardMaterial color="#e1e1de" roughness={0.35} metalness={0.1} envMapIntensity={0.5} /></mesh>
       {[0.52,0.34,0.16].map((y,i)=>(
         <group key={i}>
           <mesh position={[0.62, y, 0.38]} castShadow><boxGeometry args={[0.38,0.14,0.02]} /><meshStandardMaterial color="#cfcfcc" roughness={0.4} /></mesh>
@@ -119,9 +125,9 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
       <Extra file="pen_cup" position={[-0.72, 0.79, -0.22]} scale={1.1} />
       {/* chair */}
       <group position={[0, 0, 0.95]} rotation={[0, Math.PI, 0]}>
-        <mesh position={[0, 0.48, 0]} castShadow><boxGeometry args={[0.52,0.08,0.5]} /><meshStandardMaterial color="#1f1f1f" roughness={0.85} /></mesh>
-        <mesh position={[0, 0.88, -0.22]} castShadow><boxGeometry args={[0.48,0.72,0.08]} /><meshStandardMaterial color="#303030" roughness={0.9} /></mesh>
-        <mesh position={[0, 0.96, -0.18]} castShadow><boxGeometry args={[0.42,0.52,0.04]} /><meshStandardMaterial color="#4a4a4a" roughness={0.95} /></mesh>
+        <mesh position={[0, 0.48, 0]} castShadow><boxGeometry args={[0.52,0.08,0.5]} /><meshStandardMaterial color="#1e1f21" roughness={0.78} metalness={0.06} /></mesh>
+        <mesh position={[0, 0.88, -0.22]} castShadow><boxGeometry args={[0.48,0.72,0.08]} /><meshStandardMaterial color="#2f3133" roughness={0.82} metalness={0.08} /></mesh>
+        <mesh position={[0, 0.96, -0.18]} castShadow><boxGeometry args={[0.42,0.52,0.04]} /><meshStandardMaterial color="#4a4d50" roughness={0.92} metalness={0.04} /></mesh>
         {/* arms */}
         {[-0.28,0.28].map((sx,i)=>(
           <group key={i}>
@@ -129,10 +135,10 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
             <mesh position={[sx,0.72,0.05]} castShadow><boxGeometry args={[0.07,0.04,0.28]} /><meshStandardMaterial color="#222" roughness={0.8} /></mesh>
           </group>
         ))}
-        <mesh position={[0, 0.27, 0]} castShadow><cylinderGeometry args={[0.045,0.05,0.42,12]} /><meshStandardMaterial color="#666" metalness={0.7} roughness={0.25} /></mesh>
+        <mesh position={[0, 0.27, 0]} castShadow><cylinderGeometry args={[0.045,0.05,0.42,12]} /><meshStandardMaterial color="#7a7d80" metalness={0.82} roughness={0.22} envMapIntensity={1.0} /></mesh>
         {[0,72,144,216,288].map((a,i)=>{ const r=a*Math.PI/180; return (
           <group key={i}>
-            <mesh position={[Math.cos(r)*0.22,0.06,Math.sin(r)*0.22]} rotation={[0,-r,0]} castShadow><boxGeometry args={[0.06,0.03,0.42]} /><meshStandardMaterial color="#666" metalness={0.7} roughness={0.25} /></mesh>
+            <mesh position={[Math.cos(r)*0.22,0.06,Math.sin(r)*0.22]} rotation={[0,-r,0]} castShadow><boxGeometry args={[0.06,0.03,0.42]} /><meshStandardMaterial color="#7a7d80" metalness={0.82} roughness={0.22} envMapIntensity={1.0} /></mesh>
             <mesh position={[Math.cos(r)*0.38,0.035,Math.sin(r)*0.38]} castShadow><sphereGeometry args={[0.04,10,10]} /><meshStandardMaterial color="#222" roughness={0.8} /></mesh>
           </group>
         ); })}
@@ -144,17 +150,17 @@ function Workstation({ x, z, rot = 0 }: { x: number; z: number; rot?: number }) 
 function MeetingArea() {
   return (
     <group position={[-7.2, 0, 4.8]}>
-      <mesh position={[0, 0.76, 0]} castShadow receiveShadow><boxGeometry args={[3.2, 0.08, 1.4]} /><meshStandardMaterial color="#c89f72" roughness={0.55} metalness={0.05} /></mesh>
+      <mesh position={[0, 0.76, 0]} castShadow receiveShadow><boxGeometry args={[3.2, 0.08, 1.4]} /><meshStandardMaterial color="#cda277" roughness={0.46} metalness={0.05} envMapIntensity={0.45} /></mesh>
       {[[-1.4,0.38,-0.58],[1.4,0.38,-0.58],[-1.4,0.38,0.58],[1.4,0.38,0.58]].map((p,i)=>(
         <mesh key={i} position={p as any} castShadow><boxGeometry args={[0.08,0.76,0.08]} /><meshStandardMaterial color="#2a2a2a" roughness={0.35} metalness={0.6} /></mesh>
       ))}
       <mesh position={[0,0.38,0]} castShadow><boxGeometry args={[2.7,0.06,0.08]} /><meshStandardMaterial color="#2a2a2a" roughness={0.35} metalness={0.6} /></mesh>
       {[-1.0,0,1.0].flatMap((x)=>[[-1.05,0],[1.05,Math.PI]].map(([zz,rr],j)=>(
         <group key={`${x}-${j}`} position={[x,0,zz as number]} rotation={[0,rr as number,0]}>
-          <mesh position={[0,0.46,0]} castShadow><boxGeometry args={[0.5,0.07,0.48]} /><meshStandardMaterial color="#1f1f1f" roughness={0.85} /></mesh>
+          <mesh position={[0,0.46,0]} castShadow><boxGeometry args={[0.5,0.07,0.48]} /><meshStandardMaterial color="#1e1f21" roughness={0.78} metalness={0.06} /></mesh>
           <mesh position={[0,0.82,-0.2]} castShadow><boxGeometry args={[0.44,0.62,0.07]} /><meshStandardMaterial color="#333" roughness={0.9} /></mesh>
           {[-0.24,0.24].map((sx,k)=>(<mesh key={k} position={[sx,0.64,0.02]} castShadow><boxGeometry args={[0.05,0.04,0.26]} /><meshStandardMaterial color="#222" roughness={0.8} /></mesh>))}
-          <mesh position={[0,0.24,0]} castShadow><cylinderGeometry args={[0.04,0.045,0.36,10]} /><meshStandardMaterial color="#666" metalness={0.7} roughness={0.25} /></mesh>
+          <mesh position={[0,0.24,0]} castShadow><cylinderGeometry args={[0.04,0.045,0.36,10]} /><meshStandardMaterial color="#7a7d80" metalness={0.82} roughness={0.22} envMapIntensity={1.0} /></mesh>
         </group>
       )))}
       <Extra file="whiteboard" position={[-2.4, 0, -1.8]} rot={0} scale={1.4} />
@@ -166,8 +172,8 @@ function MeetingArea() {
 function KitchenArea() {
   return (
     <group position={[-9.2, 0, -5.8]}>
-      <mesh position={[0, 0.95, -2.0]} castShadow receiveShadow><boxGeometry args={[5.0, 1.9, 0.7]} /><meshStandardMaterial color="#ececea" roughness={0.45} /></mesh>
-      <mesh position={[0, 0.97, -1.6]} castShadow><boxGeometry args={[5.2, 0.07, 0.95]} /><meshStandardMaterial color="#d6d6d2" roughness={0.3} /></mesh>
+      <mesh position={[0, 0.95, -2.0]} castShadow receiveShadow><boxGeometry args={[5.0, 1.9, 0.7]} /><meshStandardMaterial color="#ededeb" roughness={0.38} metalness={0.06} envMapIntensity={0.4} /></mesh>
+      <mesh position={[0, 0.97, -1.6]} castShadow><boxGeometry args={[5.2, 0.07, 0.95]} /><meshStandardMaterial color="#ddddd8" roughness={0.18} metalness={0.08} envMapIntensity={0.7} /></mesh>
       {[-1.8,-0.6,0.6,1.8].map((x,i)=>(
         <group key={i}>
           <mesh position={[x,0.45,-1.62]} castShadow><boxGeometry args={[1.0,0.75,0.04]} /><meshStandardMaterial color="#e2e2df" roughness={0.45} /></mesh>
@@ -187,7 +193,7 @@ function KitchenArea() {
 function LoungeArea() {
   return (
     <group position={[7.2, 0, 5.2]}>
-      <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.012,0.3]} receiveShadow><planeGeometry args={[4.8,3.2]} /><meshStandardMaterial color="#8a8f94" roughness={0.95} /></mesh>
+      <mesh rotation={[-Math.PI/2,0,0]} position={[0,0.012,0.3]} receiveShadow><planeGeometry args={[4.8,3.2]} /><meshStandardMaterial color="#8a9096" roughness={0.98} metalness={0.02} /></mesh>
       <Extra file="g3d_sofa" position={[0, 0, 0.9]} rot={Math.PI} scale={1.25} />
       <Extra file="g3d_coffee-table" position={[0, 0, -0.5]} rot={0} scale={1.2} />
       <Extra file="g3d_chesterfield-sofa" position={[-2.2, 0, -0.2]} rot={H} scale={0.9} />
@@ -204,7 +210,7 @@ function SecurityArea() {
       <Extra file="g3d_school-locker" position={[0.2, 0, -1.8]} rot={0} scale={1.1} />
       <Extra file="g3d_school-locker" position={[1.35, 0, -1.8]} rot={0} scale={1.1} />
       <Extra file="g3d_school-locker" position={[-0.95, 0, -1.8]} rot={0} scale={1.1} />
-      <mesh position={[-0.2, 0.76, 1.0]} castShadow receiveShadow><boxGeometry args={[2.2,0.06,1.0]} /><meshStandardMaterial color="#cfae84" roughness={0.55} /></mesh>
+      <mesh position={[-0.2, 0.76, 1.0]} castShadow receiveShadow><boxGeometry args={[2.2,0.06,1.0]} /><meshStandardMaterial color="#d3b487" roughness={0.48} metalness={0.05} envMapIntensity={0.4} /></mesh>
       {[[-1.0,0.38,0.6],[1.0,0.38,0.6],[-1.0,0.38,1.4],[1.0,0.38,1.4]].map((p,i)=>(
         <mesh key={i} position={p as any} castShadow><boxGeometry args={[0.06,0.76,0.06]} /><meshStandardMaterial color="#2a2a2a" roughness={0.35} metalness={0.6} /></mesh>
       ))}
