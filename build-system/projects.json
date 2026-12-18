@@ -1,0 +1,31 @@
+﻿{
+  "projects": [
+    {
+      "name": "agent-office-premium",
+      "path": "C:/Users/User/agent-office/caneraktandmr-dot/openbot-agent-office/premium-app",
+      "build": "npm run build",
+      "type": "node-vite"
+    },
+    {
+      "name": "cadam",
+      "path": "C:/Users/User/agent-office/archive/CADAM",
+      "build": "npm run build",
+      "type": "node-vite",
+      "note": "Vite+TS app; needs npm install first if node_modules missing"
+    },
+    {
+      "name": "kicad-mcp-server",
+      "path": "C:/Users/User/agent-office/archive/KiCAD-MCP-Server",
+      "build": "npm run build",
+      "type": "node-ts",
+      "note": "MCP server; needs npm install first if node_modules missing"
+    },
+    {
+      "name": "text-to-cad",
+      "path": "C:/Users/User/agent-office/archive/text-to-cad",
+      "build": "npm run build:packages",
+      "type": "node-workspace",
+      "note": "Workspace; needs npm install first if node_modules missing"
+    }
+  ]
+}
