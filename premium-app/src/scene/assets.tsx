@@ -199,20 +199,43 @@ export interface ExtraProps {
   scale?: number | [number, number, number];
 }
 
+const EXTRA_TINT: Record<string, { color?: string; roughness?: number; metalness?: number }> = {
+  g3d_conference_chair: { color: '#2f343a', roughness: 0.72, metalness: 0.08 },
+  'g3d_conference-chair': { color: '#2f343a', roughness: 0.72, metalness: 0.08 },
+  g3d_office_divider: { color: '#8a9098', roughness: 0.95, metalness: 0.02 },
+  'g3d_office-divider': { color: '#8a9098', roughness: 0.95, metalness: 0.02 },
+  g3d_school_locker: { color: '#7a828b', roughness: 0.55, metalness: 0.18 },
+  'g3d_school-locker': { color: '#7a828b', roughness: 0.55, metalness: 0.18 },
+  g3d_office_desk: { color: '#c9a57a', roughness: 0.62, metalness: 0.04 },
+  'g3d_office-desk': { color: '#c9a57a', roughness: 0.62, metalness: 0.04 },
+  g3d_drawer_unit: { color: '#b89267', roughness: 0.62, metalness: 0.04 },
+  'g3d_drawer-unit': { color: '#b89267', roughness: 0.62, metalness: 0.04 },
+};
+
 function ExtraModel({ file, position = [0, 0, 0], rot = 0, rotation, scale = 1 }: ExtraProps) {
   const { scene } = useGLTF(`${EXTRAS_URL}/${file}.glb`);
   const obj = useMemo(() => {
     const c = scene.clone(true);
+    const tint = EXTRA_TINT[file];
     c.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh) return;
       m.castShadow = true;
       m.receiveShadow = true;
       const mat = m.material as THREE.MeshStandardMaterial | THREE.MeshStandardMaterial[];
-      for (const one of Array.isArray(mat) ? mat : [mat]) one.envMapIntensity = 0.6;
+      const list = Array.isArray(mat) ? mat : [mat];
+      const tuned = list.map((one) => {
+        const next = tint ? one.clone() : one;
+        next.envMapIntensity = 0.6;
+        if (tint?.color && (next as THREE.MeshStandardMaterial).color) (next as THREE.MeshStandardMaterial).color.set(tint.color);
+        if (tint?.roughness !== undefined) (next as THREE.MeshStandardMaterial).roughness = tint.roughness;
+        if (tint?.metalness !== undefined) (next as THREE.MeshStandardMaterial).metalness = tint.metalness;
+        return next;
+      });
+      m.material = Array.isArray(mat) ? tuned : tuned[0];
     });
     return c;
-  }, [scene]);
+  }, [scene, file]);
   return (
     <group position={position} rotation={rotation ?? [0, rot, 0]} scale={scale}>
       <primitive object={obj} />
