@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from 'react';
+﻿import { useMemo, useRef, useState } from 'react';
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import * as THREE from 'three';
 import { useOffice } from '../store/useOffice';
@@ -125,85 +125,22 @@ export function Workstation({ id, x, z, rot = 0 }: { id: AgentId; x: number; z: 
   );
 }
 
-/** Small things that end up on office desks; each staff desk takes a few, so the whole set shows up somewhere. */
-const CLUTTER = [
-  'Calculator_02', 'Cellotape_01', 'Eraser_02', 'Flash_Drive_01', 'FloppyDisk_01', 'FolderTray_03', 'Folder_Holder_03', 'Folder_Manila_03',
-  'GraphicsTablet_02', 'HDD_USB_02', 'HolePunch_01', 'ID_Card_01', 'NotePad_02', 'Paper_05', 'Pencil_Sharpener_02', 'Ruler_01',
-  'Scissors_01', 'SD_Card_01', 'Webcam_02', 'DeskToy_Orbiter_01', 'Cup_Coffee_Disposable_Open_Full_01', 'Can_Soda_01', 'EnergyDrink_01',
-  'Bottle_01', 'Sandwich_01', 'Pills_02', 'Inhaler_01', 'Snack_07', 'Snack_09', 'Snack_10', 'Snack_11', 'Snack_12', 'Snack_13', 'Snack_15',
-  'Snack_16', 'Snack_17', 'Snack_18', 'Donut_01', 'Donut_Pink_02', 'Eraser_01', 'Eraser_03', 'Flash_Drive_02', 'FolderTray_04',
-  'Folder_Holder_04', 'Folder_Manila_04', 'HDD_01', 'HDD_USB_03', 'Pencil_Sharpener_01', 'Scissors_02', 'Cup_Coffee_Disposable_Open_01',
-  'Cup_Coffee_Disposable_Open_Mellow_01', 'Book_Phone_Open_01', 'Paper_06', 'Mints_01', 'Calculator_01', 'Stapler_01', 'Cellphone_01',
-  'Cellphone_02', 'Headset_01', 'Headset_02', 'Headphones_02', 'Webcam_01', 'Cup_Pens_01', 'Cup_02', 'Folder_Holder_01', 'Folder_Holder_02',
-  'FolderTray_02', 'Folder_Manila_01', 'Folder_PVC_01', 'HDD_USB_01', 'Speaker_Bluetooth_01', 'Radio_01', 'Fan_Desk_01', 'Papers_01',
-  'Paper_03', 'Snack_01', 'Snack_03', 'Snack_05', 'Pencil_01', 'Photo_02', 'Photo_04', 'Photo_06', 'Pills_01', 'Computer_Mousepad_03',
-  'Snack_02', 'Donut_Pink_01',
-];
-/** Free spots on a staff desk for clutter: [x, z]. */
-const CLUTTER_SPOTS: [number, number][] = [[0.86, 0.3], [-0.86, 0.32], [-0.2, 0.36], [0.42, -0.36], [-0.7, -0.12], [0.92, 0.08], [0.28, 0.38], [-0.38, 0.05]];
-/** The same clutter, replaced by the Low Poly Office & Tech Pack props when that pack is installed. */
-const ARCHIVE_CLUTTER: Record<string, { file: string; scale?: number }> = {
-  Stapler_01: { file: 'stapler' },
-  Cup_Pens_01: { file: 'pen_cup' },
-  Headset_01: { file: 'headset', scale: 0.78 },
-  Headset_02: { file: 'headset', scale: 0.78 },
-  Cellphone_01: { file: 'smartphone' },
-  Cellphone_02: { file: 'smartphone' },
-  Speaker_Bluetooth_01: { file: 'desk_speaker', scale: 0.85 },
-};
-const UNDER_DESK = ['FootRest_01', 'Cord_Board_01', 'Cord_Desk_02', 'Socket_Floor_01', 'Briefcase_Laptop_01', 'Cord_Desk_01', 'Bucket_01'];
-const ON_PARTITION = ['Child_Art_01', 'Calender_01', 'Child_Art_01', 'Calender_01'];
 
-/** A staff cubicle (not an agent): a real-looking desk for the people who work around the agents. */
+/** A staff desk: clean proportions, close to the reference photo. */
 export function StaffDesk({ x, z, seed, empty }: { x: number; z: number; seed: number; empty?: boolean }) {
-  const monitors = ['Computer_Monitor_Double_01', 'Computer_Monitor_Curved_01', 'Computer_Monitor_03', 'Computer_Monitor_04', 'Computer_Monitor_05', 'Computer_Monitor_Triple_01', 'Computer_Setup_01'];
-  const screens = ['Sceen_02', 'Sceen_03', 'Sceen_04', 'Sceen_05', 'Sceen_01'] as const;
-  // 8 clutter items per desk, walking through the list so every item lands on some desk.
-  const clutter = CLUTTER_SPOTS.map((spot, i) => ({ name: CLUTTER[((seed - 2) * CLUTTER_SPOTS.length + i) % CLUTTER.length], spot, r: rnd(seed * 23 + i) * 6.28 }));
+  const monitors = ['Computer_Monitor_03', 'Computer_Monitor_04', 'Computer_Monitor_05', 'Computer_Monitor_Curved_01'];
+  const screens = ['Sceen_02', 'Sceen_03', 'Sceen_04', 'Sceen_05'] as const;
   return (
     <group position={[x, 0, z]}>
-      {/* Photo proportions: 1.6 m desk, 0.75 m top, screen just above the top, chair back near 1.1 m. */}
       <Extra file="g3d_office-desk" scale={[1, 1, 0.78]} />
       <Extra file="g3d_office-divider" position={[0, 0, -0.48]} scale={[1.05, 0.86, 0.18]} />
-      <Extra file="g3d_drawer-unit" position={[0.42, 0, 0.05]} scale={[1.15, 1.2, 0.72]} />
-      <Extra file="g3d_conference-chair" position={[0.02, 0, 0.68]} rot={Math.PI} scale={[1.15, 1.9, 1.15]} />
-      <Prop name={monitors[seed % monitors.length]} position={[0.1, DESK_TOP, -0.22]} screen={screens[seed % screens.length]} />
-      <group position={[0.1, DESK_TOP + 0.30, -0.22 + 0.095]}>
-        <MonitorScreen id={(['developer', 'designer', 'research', 'qa', 'manager'] as const)[seed % 5]} w={0.56} h={0.32} />
-      </group>
-      <Prop name={seed % 2 ? 'Computer_Keyboard_02' : 'Computer_Keyboard_01'} position={[0.1, DESK_TOP, 0.18]} />
-      <Prop name={['Computer_Mousepad_01', 'Computer_Mousepad_02'][seed % 2]} position={[0.6, DESK_TOP, 0.18]} />
-      <Prop name={['Computer_Mouse_01', 'Computer_Mouse_02', 'Computer_Mouse_03'][seed % 3]} position={[0.6, DESK_TOP + 0.01, 0.18]} />
-      {clutter.map((c, i) => {
-        const archive = ARCHIVE_CLUTTER[c.name];
-        return archive
-          ? <Extra key={i} file={archive.file} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} scale={archive.scale ?? 1} />
-          : <Prop key={i} name={c.name} position={[c.spot[0], DESK_TOP, c.spot[1]]} rot={c.r} />;
-      })}
-      <Prop name={UNDER_DESK[seed % UNDER_DESK.length]} position={[-0.3, 0, -0.1]} rot={seed} />
-      <Prop name={ON_PARTITION[seed % ON_PARTITION.length]} position={[0.6, 1.15, -0.46]} />
-      {seed % 2
-        ? <Prop name="Cup_Coffee_Disposable_Closed_01" position={[-0.6, DESK_TOP, 0.1]} />
-        : <Extra file="coffee_mug" position={[-0.6, DESK_TOP, 0.1]} rot={seed * 0.7} />}
-      <Prop name={seed % 3 ? 'Paper_Pile_02' : 'Book_Group_02'} position={[0.72, DESK_TOP, -0.2]} rot={seed} scale={seed % 3 ? 1 : 0.5} />
-      <Prop name={['Figure_Goblin_01', 'Figure_Viking_01', 'Figure_Cowgirl_01', 'PuzzleCube_01'][seed % 4]} position={[-0.45, DESK_TOP, -0.3]} />
-      <Prop name={['Computer_Tower_Modern_01', 'Computer_Tower_01', 'Computer_Tower_02', 'Computer_Tower_Flat_01'][seed % 4]} position={[0.72, 0, -0.12]} />
-      {seed % 8 === 6
-        ? <Extra file="desk_lamp" position={[-0.82, DESK_TOP, -0.3]} rot={0.5 + seed * 0.4} />
-        : <Prop name={['DeskLamp_06', 'DeskLamp_07', 'DeskLamp_08', 'Desklamp_04', 'DeskLamp_05', 'Desklamp_02', 'Desklamp_03', 'Plant_11'][seed % 8]} position={[-0.82, DESK_TOP, -0.3]} rot={0.5} />}
-      {seed % 3 !== 1 && <Prop name="NotePad_01" position={[-0.5, DESK_TOP, 0.3]} rot={seed * 0.7} />}
-      {seed % 3 === 0 && <Prop name="Pen_01" position={[-0.38, DESK_TOP + 0.01, 0.3]} rot={seed} />}
-      {seed % 4 === 1 && <Prop name={['Snack_02', 'Snack_04', 'Snack_06', 'Donut_Pink_01'][Math.floor(seed / 4) % 4]} position={[0.42, DESK_TOP, 0.32]} rot={seed} />}
-      <Prop name={seed % 2 ? 'Bin_01' : 'Bin_Rubbish_01'} position={[-0.75, 0, 0.25]} scale={0.7} />
-      {empty ? (
-        <>
-          <Prop name="Chair_05" position={[-0.3, 0, 1.0]} rot={Math.PI - 0.5} />
-          <Prop name="Briefcase_01" position={[0.6, 0, 0.75]} rot={0.3} />
-          <Prop name="CardboardBox_02" position={[-0.6, 0, 1.3]} rot={0.5} />
-        </>
-      ) : (
-        <Prop name="Chair_05" position={[0, 0, 0.82]} rot={Math.PI} />
-      )}
+      <Extra file="g3d_drawer-unit" position={[0.46, 0, 0.06]} scale={[1.1, 1.2, 0.72]} />
+      <Extra file="g3d_conference-chair" position={[0.02, 0, 0.7]} rot={Math.PI} scale={[1.15, 1.9, 1.15]} />
+      <Prop name={monitors[seed % monitors.length]} position={[0.05, DESK_TOP, -0.18]} screen={screens[seed % screens.length]} />
+      <Prop name="Computer_Keyboard_01" position={[-0.05, DESK_TOP, 0.2]} rot={0.02} />
+      <Prop name="Computer_Mouse_01" position={[0.28, DESK_TOP, 0.22]} rot={-0.08} />
+      {!empty && seed % 3 === 0 && <Extra file="coffee_mug" position={[-0.42, DESK_TOP, 0.24]} rot={rnd(seed) * 3} />}
+      {empty && <Prop name="CardboardBox_02" position={[0, 0, 0.9]} rot={0.2} />}
     </group>
   );
 }

@@ -831,16 +831,8 @@ function Workspace() {
       <Extra file="g3d_ceiling-lamp" position={[10.5, 2.2, 6.2]} />
       <Extra file="g3d_ceiling-lamp" position={[10.5, 2.2, 10.8]} />
       <Prop name="Photocopier_01" position={[16.5, 0, 12.8]} rot={Math.PI} />
-      <Extra file="printer" position={[12.7, 0.75, 13.55]} rot={Math.PI} />
-      <Extra file="paper_stack" position={[13.35, 0.75, 13.6]} rot={0.35} />
       <Extra file="wall_clock" position={[19.82, 2.4, 5.8]} rot={-Math.PI / 2} />
-      <Prop name="PaperShredder_01" position={[18.0, 0, 12.9]} rot={Math.PI} />
       <Prop name="WaterCooler_01" position={[19.5, 0, 8.4]} rot={-Math.PI / 2} />
-      <Prop name="Sign_Sales_01" position={[8.75, 2.55, -2.36]} />
-      <Prop name="CardboardBox_01" position={[17.6, 0, 3.5]} rot={0.6} />
-      <Prop name="CardboardBox_03" position={[17.9, 0, 3.9]} rot={-0.2} />
-      <Prop name="Briefcase_02" position={[5.0, 0, 4.0]} rot={1.2} />
-      {[[7.4, 3.9, 0.4], [12.0, 8.6, 1.2], [15.6, 4.1, 2.0], [4.4, 9.0, 0.7]].map(([x, z, r], i) => <Prop key={i} name={i % 2 ? 'Paper_02' : 'Paper_01'} position={[x, 0.005, z]} rot={r} />)}
     </group>
   );
 }

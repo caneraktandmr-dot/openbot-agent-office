@@ -200,16 +200,9 @@ export interface ExtraProps {
 }
 
 const EXTRA_TINT: Record<string, { color?: string; roughness?: number; metalness?: number }> = {
-  g3d_conference_chair: { color: '#2f343a', roughness: 0.72, metalness: 0.08 },
-  'g3d_conference-chair': { color: '#2f343a', roughness: 0.72, metalness: 0.08 },
-  g3d_office_divider: { color: '#8a9098', roughness: 0.95, metalness: 0.02 },
-  'g3d_office-divider': { color: '#8a9098', roughness: 0.95, metalness: 0.02 },
-  g3d_school_locker: { color: '#7a828b', roughness: 0.55, metalness: 0.18 },
-  'g3d_school-locker': { color: '#7a828b', roughness: 0.55, metalness: 0.18 },
-  g3d_office_desk: { color: '#c9a57a', roughness: 0.62, metalness: 0.04 },
-  'g3d_office-desk': { color: '#c9a57a', roughness: 0.62, metalness: 0.04 },
-  g3d_drawer_unit: { color: '#b89267', roughness: 0.62, metalness: 0.04 },
-  'g3d_drawer-unit': { color: '#b89267', roughness: 0.62, metalness: 0.04 },
+  'g3d_conference-chair': { color: '#2b2f33', roughness: 0.78, metalness: 0.06 },
+  'g3d_office-divider': { color: '#9aa1a8', roughness: 0.96, metalness: 0.02 },
+  'g3d_school-locker': { color: '#8a8f96', roughness: 0.5, metalness: 0.2 },
 };
 
 function ExtraModel({ file, position = [0, 0, 0], rot = 0, rotation, scale = 1 }: ExtraProps) {
