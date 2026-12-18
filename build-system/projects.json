@@ -4,35 +4,122 @@
       "name": "agent-office-premium",
       "path": "C:/Users/User/agent-office/caneraktandmr-dot/openbot-agent-office/premium-app",
       "build": "npm run build",
-      "type": "node-vite"
+      "type": "node-vite",
+      "enabled": true,
+      "tags": [
+        "office",
+        "frontend"
+      ],
+      "install": "npm install",
+      "test": "npm run build"
     },
     {
       "name": "cadam",
       "path": "C:/Users/User/agent-office/archive/CADAM",
       "build": "npm run build",
       "type": "node-vite",
-      "note": "Vite+TS app; needs npm install first if node_modules missing"
+      "note": "Vite+TS app; needs npm install first if node_modules missing",
+      "enabled": true,
+      "tags": [
+        "cad",
+        "frontend",
+        "archive"
+      ],
+      "install": "npm install",
+      "test": "npm run typecheck"
     },
     {
       "name": "kicad-mcp-server",
       "path": "C:/Users/User/agent-office/archive/KiCAD-MCP-Server",
       "build": "npm run build",
       "type": "node-ts",
-      "note": "MCP server; needs npm install first if node_modules missing"
+      "note": "MCP server; needs npm install first if node_modules missing",
+      "enabled": true,
+      "tags": [
+        "kicad",
+        "mcp",
+        "archive"
+      ],
+      "install": "npm install",
+      "test": "npm run test:ts"
     },
     {
       "name": "text-to-cad",
       "path": "C:/Users/User/agent-office/archive/text-to-cad",
       "build": "npm run build:packages",
       "type": "node-workspace",
-      "note": "Workspace; needs npm install first if node_modules missing"
+      "note": "Workspace; needs npm install first if node_modules missing",
+      "enabled": true,
+      "tags": [
+        "cad",
+        "archive"
+      ],
+      "install": "npm install",
+      "test": "npm run build:packages"
     },
     {
       "name": "greenware",
       "path": "C:/Users/User/agent-office/archive/greenware",
       "build": "python -m compileall -q src",
       "type": "python-package",
-      "note": "Greenware 3D asset/scene builder; optional deps (wgpu/manifold) may be needed for full use"
+      "note": "Greenware 3D asset/scene builder; optional deps (wgpu/manifold) may be needed for full use",
+      "enabled": true,
+      "tags": [
+        "3d",
+        "python",
+        "archive"
+      ],
+      "install": "python -m pip install -e .",
+      "test": "python -m compileall -q src"
+    },
+    {
+      "name": "freecad-mcp",
+      "path": "C:/Users/User/agent-office/archive/freecad-mcp",
+      "build": "python -m compileall -q src",
+      "type": "python-mcp",
+      "note": "FreeCAD MCP server; requires FreeCAD for runtime",
+      "enabled": true,
+      "tags": [
+        "cad",
+        "python",
+        "mcp",
+        "archive"
+      ],
+      "install": "python -m pip install -e .",
+      "test": "python -m compileall -q src"
+    },
+    {
+      "name": "mcp-for-blender",
+      "path": "C:/Users/User/agent-office/archive/mcp-for-blender",
+      "build": "python -m compileall -q src",
+      "type": "python-mcp",
+      "note": "Blender MCP server; Blender-side addon already configured locally",
+      "enabled": true,
+      "tags": [
+        "blender",
+        "3d",
+        "python",
+        "mcp",
+        "archive"
+      ],
+      "install": "python -m pip install -e .",
+      "test": "python -m compileall -q src"
+    },
+    {
+      "name": "robotics-agent-skills",
+      "path": "C:/Users/User/agent-office/archive/robotics-agent-skills",
+      "build": "",
+      "type": "skills",
+      "note": "Skill/docs repo; no compile build. Use doctor/list for tracking.",
+      "enabled": true,
+      "tags": [
+        "skills",
+        "robotics",
+        "archive"
+      ],
+      "install": "",
+      "test": ""
     }
-  ]
+  ],
+  "version": 1
 }
